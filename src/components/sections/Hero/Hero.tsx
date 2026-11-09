@@ -43,8 +43,8 @@ export const Hero = () => (
             color: 'rgba(200, 218, 235, 0.88)',
         }}>
             I architect automation systems and AI-augmented workflows that make engineering teams faster.
-            Currently leading a team of 11 SDETs at Vestmark, building the tools that eliminate the toil
-            between developers and production.
+            Currently leading a team of 12 SDETs at Vestmark, building the tools that eliminate the toil
+            between developers and production. On the side, I design and build websites for small businesses.
         </Typography>
     </Box>
 );

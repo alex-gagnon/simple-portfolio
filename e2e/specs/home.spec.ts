@@ -2,6 +2,7 @@
 
 import { test, expect } from '../fixtures/baseTest';
 import { AxeBuilder } from '@axe-core/playwright';
+import { WEB_DESIGN_SITES } from '../../src/data/webDesign';
 
 
 test.describe('Home Page', () => {
@@ -36,6 +37,24 @@ test.describe('Mobile Navigation', () => {
 
     await homePage.clickMobileNavLink('About')
     await expect(homePage.mobileNavLink('About')).not.toBeVisible();
+  });
+});
+
+
+test.describe('Web Design Section', () => {
+  test('nav link scrolls to the Web Design section', async ({ homePage, isMobile }) => {
+    test.skip(!!isMobile, 'Desktop nav links are behind the hamburger menu on mobile');
+    await homePage.clickNavLink('Web Design');
+    await expect(homePage.webDesignSection).toBeInViewport();
+  });
+
+  test('each site card links out to its live site in a new tab', async ({ homePage }) => {
+    const links = homePage.webDesignSection.getByRole('link', { name: 'Visit Site' });
+    await expect(links).toHaveCount(WEB_DESIGN_SITES.length);
+    for (const [i, site] of WEB_DESIGN_SITES.entries()) {
+      await expect(links.nth(i)).toHaveAttribute('href', site.demo);
+      await expect(links.nth(i)).toHaveAttribute('target', '_blank');
+    }
   });
 });
 

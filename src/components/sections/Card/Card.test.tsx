@@ -28,6 +28,15 @@ const testCardInProgress = {
     inProgress: true,
 };
 
+const testCardCustomLabel = {
+    title: 'test title custom label',
+    description: 'test description',
+    demo: 'https://example.com',
+    github: '',
+    stack: 'WordPress',
+    linkLabel: 'Visit Site',
+};
+
 describe('<Card />', () => {
     test('renders title', () => {
         render(
@@ -117,5 +126,27 @@ describe('<Card />', () => {
         );
         const badges = screen.queryAllByText('In Progress');
         expect(badges).toHaveLength(0);
+    });
+
+    test('renders custom link label instead of "Demo" when linkLabel is provided', () => {
+        render(
+            <MockTheme>
+                <Card {...testCardCustomLabel} />
+            </MockTheme>
+        );
+        expect(screen.getByText('Visit Site')).toBeInTheDocument();
+        expect(screen.queryAllByText('Demo')).toHaveLength(0);
+    });
+
+    test('demo link opens in a new tab with safe rel attributes', () => {
+        render(
+            <MockTheme>
+                <Card {...testCardCustomLabel} />
+            </MockTheme>
+        );
+        const link = screen.getByRole('link', { name: 'Visit Site' });
+        expect(link).toHaveAttribute('href', testCardCustomLabel.demo);
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     });
 });

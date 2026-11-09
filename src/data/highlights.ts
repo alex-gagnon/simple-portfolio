@@ -25,9 +25,9 @@ export const HIGHLIGHTS: StatCard[] = [
         detail: 'Python CI/CD test frameworks that gave teams the confidence to ship more often.',
     },
     {
-        stat: '3',
-        unit: 'AI tools shipped',
-        label: 'MCP · RAG · Agents',
-        detail: 'Built internal AI tooling (MCP servers, RAG pipelines, and monitoring agents) that replaced hours of manual engineering work.',
+        stat: '~20',
+        unit: 'AI plugins',
+        label: 'Org-wide AI Marketplace',
+        detail: 'Built an enterprise AI plugin marketplace used by the entire QA org, then trained everyone to contribute their own MCP servers, agents, skills, and hooks.',
     },
 ];

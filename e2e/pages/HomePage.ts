@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { ContactForm } from '../components/ContactForm';
 
-type NavLabel = 'About' | 'Experience' | 'Projects' | 'Contact';
+type NavLabel = 'About' | 'Experience' | 'Projects' | 'Web Design' | 'Contact';
 
 export class HomePage {
     readonly page: Page;
@@ -10,6 +10,7 @@ export class HomePage {
     readonly toggleHoverTheme: Locator;
     readonly contactLink: Locator;
     readonly floatingNav: Locator;
+    readonly webDesignSection: Locator;
 
     // Scoping this to the MUI menu panel means mobileNavLink() won't
     // accidentally match the (CSS-hidden) desktop links in the same DOM.
@@ -24,6 +25,7 @@ export class HomePage {
         this.toggleHoverTheme = page.getByTestId('toggleHoverTheme');
         this.contactLink = page.getByRole('link', { name: 'Email Address' });
         this.floatingNav = page.getByLabel('Scroll to top');
+        this.webDesignSection = page.locator('#web-design');
         this.mobileMenuPanel = page.locator('[id="menu-appbar"]');
         this.contactForm = new ContactForm(page.locator('form'));
     }

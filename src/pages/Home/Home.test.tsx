@@ -43,3 +43,13 @@ test('renders Skills & Tools section', () => {
     const skillsHeading = screen.getByText('Skills & Tools');
     expect(skillsHeading).toBeInTheDocument()
 });
+
+test('renders Client Web Design & Development section', () => {
+    render(
+        <MockTheme>
+            <Home />
+        </MockTheme>
+    )
+    const webDesignHeading = screen.getByText('Client Web Design & Development');
+    expect(webDesignHeading).toBeInTheDocument()
+});

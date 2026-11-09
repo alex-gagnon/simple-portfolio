@@ -11,5 +11,6 @@ test('renders nav links', () => {
   );
   expect(screen.getAllByText(/about/i).length).toBeGreaterThanOrEqual(1);
   expect(screen.getAllByText(/projects/i).length).toBeGreaterThanOrEqual(1);
+  expect(screen.getAllByText(/web design/i).length).toBeGreaterThanOrEqual(1);
   expect(screen.getAllByText(/contact/i).length).toBeGreaterThanOrEqual(1);
 });

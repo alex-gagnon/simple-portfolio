@@ -10,6 +10,7 @@ import { SectionHeading } from '../../components/ui/SectionHeading/SectionHeadin
 import { SocialLinks } from '../../components/ui/SocialLinks/SocialLinks';
 import { RevealSection } from '../../components';
 import { PROJECTS } from '../../data/projects';
+import { WEB_DESIGN_SITES } from '../../data/webDesign';
 
 const panelSx: SxProps = {
     background: 'rgba(6, 18, 32, 0.45)',
@@ -58,21 +59,43 @@ export const Home = () => (
             <ExperienceTimeline />
         </Box>
 
-        {/* Skills */}
-        <Box component="section" sx={panelSx}>
-            <SkillsGrid />
-        </Box>
-
-        {/* Projects */}
+        {/* Personal Projects */}
         <Box id="projects" component="section" sx={panelSx}>
             <RevealSection>
-                <SectionHeading>Projects</SectionHeading>
+                <SectionHeading>Personal Projects</SectionHeading>
             </RevealSection>
             <Grid container spacing={3}>
                 {PROJECTS.map((project, i) => (
                     <Grid key={project.title} item xs={12} sm={6} lg={4} xl={3}>
                         <RevealSection delay={i * 80}>
                             <Card {...project} />
+                        </RevealSection>
+                    </Grid>
+                ))}
+            </Grid>
+        </Box>
+
+        {/* Skills */}
+        <Box component="section" sx={panelSx}>
+            <SkillsGrid />
+        </Box>
+
+        {/* Client Web Design & Development */}
+        <Box id="web-design" component="section" sx={panelSx}>
+            <RevealSection>
+                <SectionHeading>Client Web Design & Development</SectionHeading>
+                <Typography variant='body1' sx={{ mb: 4, maxWidth: 820 }}>
+                    Websites I've designed and built for small-business clients, from service providers
+                    to online shops. Each one is shaped around what the client needs their site to do,
+                    from booking consults to selling products. If you need a site that looks good and
+                    just works, let's talk.
+                </Typography>
+            </RevealSection>
+            <Grid container spacing={3}>
+                {WEB_DESIGN_SITES.map((site, i) => (
+                    <Grid key={site.title} item xs={12} sm={6} lg={4} xl={3}>
+                        <RevealSection delay={i * 80}>
+                            <Card {...site} />
                         </RevealSection>
                     </Grid>
                 ))}
@@ -86,8 +109,8 @@ export const Home = () => (
                 <Grid container spacing={6} alignItems="flex-start">
                     <Grid item xs={12} lg={5}>
                         <Typography variant='body1' sx={{ mb: 4 }}>
-                            Want to talk shop about automation, AI tooling, or QA strategy?
-                            I'm always up for a good engineering conversation.
+                            Want to talk shop about automation, AI tooling, or QA strategy,
+                            or need a website for your business? I'm always up for a good conversation.
                         </Typography>
                         <SocialLinks iconSize={26} gap={1.5} />
                     </Grid>

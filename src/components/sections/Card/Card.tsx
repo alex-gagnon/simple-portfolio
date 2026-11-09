@@ -18,6 +18,7 @@ export interface Project {
     github: string;
     stack: string;
     inProgress?: boolean;
+    linkLabel?: string;
 }
 
 export const Card: FC<Project> = ({
@@ -27,6 +28,7 @@ export const Card: FC<Project> = ({
     github,
     stack,
     inProgress,
+    linkLabel = 'Demo',
 }: Project) => {
     const { hoverEnabled } = useMotion();
     const stackItems = stack.split(' · ');
@@ -126,7 +128,7 @@ export const Card: FC<Project> = ({
                             },
                         }}
                     >
-                        Demo
+                        {linkLabel}
                     </Button>
                 )}
                 {github && (
