@@ -1,0 +1,29 @@
+# Normalize line endings: store and check out text files as LF on every OS,
+# so Windows checkouts match CI/Docker (Linux) and diffs don't show phantom
+# whole-file changes.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# Binary files: never touch line endings or try to diff/merge them
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.avif  binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.eot   binary
+*.zip   binary
+*.gz    binary
+
+# Lockfile: keep LF, and collapse it in diffs
+package-lock.json text eol=lf -diff linguist-generated
