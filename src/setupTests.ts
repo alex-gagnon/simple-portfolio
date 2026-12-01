@@ -1,11 +1,14 @@
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // jsdom does not implement IntersectionObserver or window.scrollY
-const mockIntersectionObserver = vi.fn(() => ({
-    observe: vi.fn(),
-    unobserve: vi.fn(),
-    disconnect: vi.fn(),
-}));
+// (a class, since newer Vitest versions can't `new` an arrow-function mock)
+const mockIntersectionObserver = vi.fn(
+    class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+    },
+);
 vi.stubGlobal('IntersectionObserver', mockIntersectionObserver);
 
 Object.defineProperty(window, 'scrollY', { value: 0, writable: true });

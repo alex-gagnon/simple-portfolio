@@ -1,62 +1,54 @@
 import React from 'react';
-import { Box, Grid, SxProps, Typography } from '@mui/material';
-import { Card } from '../../components';
-import { Hero } from '../../components/sections/Hero/Hero';
-import { Highlights } from '../../components/sections/Highlights/Highlights';
-import { ExperienceTimeline } from '../../components/sections/ExperienceTimeline/ExperienceTimeline';
-import { SkillsGrid } from '../../components/sections/SkillsGrid/SkillsGrid';
-import { ContactForm } from '../../components/sections/ContactForm/ContactForm';
-import { SectionHeading } from '../../components/ui/SectionHeading/SectionHeading';
-import { SocialLinks } from '../../components/ui/SocialLinks/SocialLinks';
-import { RevealSection } from '../../components';
-import { PROJECTS } from '../../data/projects';
+import { Box, Button, Grid, Typography } from '@mui/material';
+import {
+    Card,
+    ContactCta,
+    ExperienceTimeline,
+    FeaturedProject,
+    Hero,
+    Highlights,
+    RevealSection,
+    SectionHeading,
+    SkillsGrid,
+} from '../../components';
+import { FEATURED_PROJECT, PROJECTS } from '../../data/projects';
 import { WEB_DESIGN_SITES } from '../../data/webDesign';
+import { panelSx } from '../../styles/shared';
+import { colors, tealAlpha } from '../../styles/tokens';
 
-const panelSx: SxProps = {
-    background: 'rgba(6, 18, 32, 0.45)',
-    backdropFilter: 'blur(10px)',
-    border: '1px solid rgba(255, 255, 255, 0.06)',
-    borderRadius: 3,
-    p: { xs: 3, sm: 4, md: 5, lg: 6 },
-    mb: { xs: 5, md: 7 },
-};
+/** Keeps paragraphs to a comfortable reading width. */
+const proseSx = { maxWidth: '70ch' } as const;
 
 export const Home = () => (
-    <Box color='sleepyText.main' sx={{ display: 'flex', flexDirection: 'column', pb: 10 }}>
-
+    <Box color="text.primary" sx={{ display: 'flex', flexDirection: 'column', pb: 10 }}>
         <Hero />
 
-        {/* About + Highlights */}
+        {/* About + Skills, then Highlights */}
         <Box id="about" component="section" sx={panelSx}>
             <RevealSection>
                 <Grid container spacing={{ xs: 4, lg: 8 }}>
-                    <Grid item xs={12} lg={6}>
+                    <Grid size={{ xs: 12, lg: 5 }}>
                         <SectionHeading>About Me</SectionHeading>
-                        <Typography variant='body1'>
-                            These days I'm deep in the intersection of AI tooling and developer productivity,
-                            building MCP servers, RAG pipelines, and agents that turn hours of manual work into minutes.
+                        <Typography variant="body1" sx={proseSx}>
+                            I work where AI tooling meets developer productivity, building MCP servers, RAG pipelines,
+                            and agents that turn hours of manual work into minutes. For 8+ years I've helped engineering
+                            teams ship with more confidence and less friction, from writing test frameworks from scratch
+                            at a startup to directing automation strategy across a full QA organization.
                         </Typography>
-                        <Typography variant='body1' sx={{ mt: 2.5 }}>
-                            I've spent 8+ years helping engineering teams ship with more confidence and less friction,
-                            from writing test frameworks from scratch at a startup to directing automation strategy
-                            across a full QA organization.
-                        </Typography>
-                        <Typography variant='body1' sx={{ mt: 2.5 }}>
-                            Outside of work I fly small planes. I've earned my Private Pilot's License (PPL) and am working toward my instrument
-                            rating. I've also taken up bookbinding and blacksmithing - two crafts that scratch the same itch
-                            as engineering, just with leather and steel instead of code.
+                        <Typography variant="body1" sx={{ ...proseSx, mt: 2.5 }}>
+                            Outside of work I fly small planes: I hold my Private Pilot's License (PPL) and am working
+                            toward my instrument rating. I've also taken up bookbinding and blacksmithing, which scratch
+                            the same itch as engineering, just with leather and steel instead of code.
                         </Typography>
                     </Grid>
-                    <Grid item xs={12} lg={6}>
-                        <Highlights />
+                    <Grid size={{ xs: 12, lg: 7 }}>
+                        <SkillsGrid />
                     </Grid>
                 </Grid>
             </RevealSection>
-        </Box>
-
-        {/* Experience */}
-        <Box component="section" sx={panelSx}>
-            <ExperienceTimeline />
+            <Box sx={{ mt: { xs: 5, md: 6 }, pt: { xs: 4, md: 5 }, borderTop: `1px solid ${tealAlpha(0.2)}` }}>
+                <Highlights />
+            </Box>
         </Box>
 
         {/* Personal Projects */}
@@ -64,10 +56,13 @@ export const Home = () => (
             <RevealSection>
                 <SectionHeading>Personal Projects</SectionHeading>
             </RevealSection>
+            <RevealSection sx={{ mb: 3 }}>
+                <FeaturedProject {...FEATURED_PROJECT} />
+            </RevealSection>
             <Grid container spacing={3}>
                 {PROJECTS.map((project, i) => (
-                    <Grid key={project.title} item xs={12} sm={6} lg={4} xl={3}>
-                        <RevealSection delay={i * 80}>
+                    <Grid key={project.title} size={{ xs: 12, md: 4 }}>
+                        <RevealSection delay={i * 80} sx={{ height: '100%' }}>
                             <Card {...project} />
                         </RevealSection>
                     </Grid>
@@ -75,51 +70,84 @@ export const Home = () => (
             </Grid>
         </Box>
 
-        {/* Skills */}
+        {/* Experience */}
         <Box component="section" sx={panelSx}>
-            <SkillsGrid />
+            <ExperienceTimeline />
         </Box>
 
-        {/* Client Web Design & Development */}
+        {/* Web design teaser (full portfolio lives on /web-design) */}
         <Box id="web-design" component="section" sx={panelSx}>
-            <RevealSection>
-                <SectionHeading>Client Web Design & Development</SectionHeading>
-                <Typography variant='body1' sx={{ mb: 4, maxWidth: 820 }}>
-                    Websites I've designed and built for small-business clients, from service providers
-                    to online shops. Each one is shaped around what the client needs their site to do,
-                    from booking consults to selling products. If you need a site that looks good and
-                    just works, let's talk.
-                </Typography>
+            <RevealSection
+                sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+                    gridTemplateAreas: { xs: '"text" "thumbs" "action"', md: '"text thumbs" "action thumbs"' },
+                    columnGap: 5,
+                    rowGap: 3,
+                    alignItems: 'center',
+                }}
+            >
+                <Box sx={{ gridArea: 'text' }}>
+                    <SectionHeading>Web Design</SectionHeading>
+                    <Typography variant="body1" sx={proseSx}>
+                        I also design and build websites for small businesses, from wedding officiants and dog trainers
+                        to online shops.
+                    </Typography>
+                </Box>
+                <Box sx={{ gridArea: 'action', alignSelf: 'start' }}>
+                    <Button
+                        href="/web-design"
+                        variant="outlined"
+                        sx={{
+                            color: colors.teal,
+                            borderColor: tealAlpha(0.6),
+                            fontWeight: 600,
+                            textTransform: 'none',
+                            '&:hover': { borderColor: colors.teal, backgroundColor: tealAlpha(0.1) },
+                        }}
+                    >
+                        Services and how to work with me →
+                    </Button>
+                </Box>
+                <Box
+                    component="a"
+                    href="/web-design#work"
+                    aria-label="See client websites"
+                    sx={{
+                        gridArea: 'thumbs',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(3, 1fr)',
+                        gap: { xs: 1.5, md: 2 },
+                    }}
+                >
+                    {WEB_DESIGN_SITES.filter((site) => site.image).map((site) => (
+                        <Box
+                            key={site.title}
+                            component="img"
+                            src={site.image}
+                            alt={`Screenshot of ${site.title}`}
+                            loading="lazy"
+                            sx={{
+                                display: 'block',
+                                width: '100%',
+                                aspectRatio: '4 / 3',
+                                objectFit: 'cover',
+                                objectPosition: 'top',
+                                borderRadius: 1.5,
+                                border: '1px solid rgba(255, 255, 255, 0.1)',
+                                opacity: 0.9,
+                            }}
+                        />
+                    ))}
+                </Box>
             </RevealSection>
-            <Grid container spacing={3}>
-                {WEB_DESIGN_SITES.map((site, i) => (
-                    <Grid key={site.title} item xs={12} sm={6} lg={4} xl={3}>
-                        <RevealSection delay={i * 80}>
-                            <Card {...site} />
-                        </RevealSection>
-                    </Grid>
-                ))}
-            </Grid>
         </Box>
 
-        {/* Contact */}
-        <Box id="contact" component="section" sx={panelSx}>
-            <RevealSection>
-                <SectionHeading>Get In Touch</SectionHeading>
-                <Grid container spacing={6} alignItems="flex-start">
-                    <Grid item xs={12} lg={5}>
-                        <Typography variant='body1' sx={{ mb: 4 }}>
-                            Want to talk shop about automation, AI tooling, or QA strategy,
-                            or need a website for your business? I'm always up for a good conversation.
-                        </Typography>
-                        <SocialLinks iconSize={26} gap={1.5} />
-                    </Grid>
-                    <Grid item xs={12} lg={7}>
-                        <ContactForm />
-                    </Grid>
-                </Grid>
-            </RevealSection>
-        </Box>
-
+        <ContactCta
+            heading="Let's talk"
+            text="Hiring, a tooling or automation problem you want a second opinion on, or just want to talk shop about AI and developer productivity? I'm always up for a good conversation."
+            buttonLabel="Get in touch"
+            href="/contact"
+        />
     </Box>
 );

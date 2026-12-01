@@ -1,15 +1,24 @@
-html, body {
-  margin: 0;
-  overflow-x: hidden;
-  background-color: #060c14;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+html,
+body {
+    margin: 0;
+    overflow-x: hidden;
+    background-color: #060c14;
+    font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
+        'Droid Sans', 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+/* Visible keyboard focus. MUI removes the browser outline on ButtonBase,
+   so target its focus-visible class too. Text inputs keep their own
+   teal focus border instead of a second ring. */
+:focus-visible:not(input):not(textarea),
+.Mui-focusVisible {
+    outline: 2px solid #f0c050 !important;
+    outline-offset: 2px;
 }

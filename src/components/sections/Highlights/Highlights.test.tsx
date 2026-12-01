@@ -4,11 +4,12 @@ import { Highlights } from './Highlights';
 import { MockTheme } from '../../../MockTheme';
 import { HIGHLIGHTS } from '../../../data/highlights';
 
-const renderHighlights = () => render(
-    <MockTheme>
-        <Highlights />
-    </MockTheme>
-);
+const renderHighlights = () =>
+    render(
+        <MockTheme>
+            <Highlights />
+        </MockTheme>,
+    );
 
 describe('Highlights', () => {
     it('renders the section heading', () => {

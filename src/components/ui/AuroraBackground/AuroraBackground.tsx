@@ -1,5 +1,5 @@
 import React from 'react';
-import './AuroraBackground.scss';
+import './AuroraBackground.css';
 
 export const AuroraBackground = () => (
     <div className="aurora" aria-hidden="true">

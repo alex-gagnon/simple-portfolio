@@ -1,5 +1,6 @@
 import React from 'react';
-import { Box, SxProps, Theme } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material';
+import { Box } from '@mui/material';
 import { useScrollReveal } from '../../../hooks/useScrollReveal';
 
 interface RevealSectionProps {
@@ -15,7 +16,7 @@ export const RevealSection = ({ children, delay = 0, sx, component }: RevealSect
     return (
         <Box
             ref={ref}
-            component={component}
+            component={component ?? 'div'}
             sx={{
                 opacity: visible ? 1 : 0,
                 transform: visible ? 'translateY(0)' : 'translateY(28px)',

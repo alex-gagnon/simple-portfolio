@@ -3,7 +3,9 @@ import { render, screen } from '@testing-library/react';
 import { ErrorBoundary } from './ErrorBoundary';
 import { MockTheme } from '../../../MockTheme';
 
-const Bomb = () => { throw new Error('test error'); };
+const Bomb = () => {
+    throw new Error('test error');
+};
 
 describe('ErrorBoundary', () => {
     beforeEach(() => {
@@ -20,7 +22,7 @@ describe('ErrorBoundary', () => {
                 <ErrorBoundary>
                     <div>safe content</div>
                 </ErrorBoundary>
-            </MockTheme>
+            </MockTheme>,
         );
         expect(screen.getByText('safe content')).toBeInTheDocument();
     });
@@ -31,7 +33,7 @@ describe('ErrorBoundary', () => {
                 <ErrorBoundary>
                     <Bomb />
                 </ErrorBoundary>
-            </MockTheme>
+            </MockTheme>,
         );
         expect(screen.getByText(/something went wrong/i)).toBeInTheDocument();
     });

@@ -25,7 +25,7 @@ describe('useScrollReveal', () => {
         if (observerCallback) {
             (observerCallback as IntersectionObserverCallback)(
                 [{ isIntersecting: true } as IntersectionObserverEntry],
-                {} as IntersectionObserver
+                {} as IntersectionObserver,
             );
         }
 

@@ -1,6 +1,7 @@
 # ── deps ─────────────────────────────────────────────────────────────────────
-FROM node:24-bookworm-slim AS deps
+FROM node:26-bookworm-slim AS deps
 WORKDIR /app
+RUN npm install -g npm@12
 COPY package*.json ./
 RUN npm ci
 
@@ -24,11 +25,12 @@ RUN npm run build
 #
 # The second -v /app/node_modules creates an anonymous volume that shadows the
 # bind-mounted host node_modules with the Linux ones built into the image.
-FROM mcr.microsoft.com/playwright:v1.60.0-jammy AS e2e
+FROM mcr.microsoft.com/playwright:v1.65.1-jammy AS e2e
 RUN apt-get update -qq && \
-    curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
+    curl -fsSL https://deb.nodesource.com/setup_26.x | bash - && \
     apt-get install -y --no-install-recommends nodejs && \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/* && \
+    npm install -g npm@12
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci

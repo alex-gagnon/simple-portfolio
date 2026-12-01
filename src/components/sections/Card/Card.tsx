@@ -1,25 +1,19 @@
-import React, { FC } from 'react';
+import type { FC } from 'react';
+import React from 'react';
 import { useMotion } from '../../../context/MotionContext';
 import {
     Card as MuiCard,
     CardContent,
     CardActions,
     CardHeader,
+    CardMedia,
     Chip,
     Button,
     Box,
     Typography,
 } from '@mui/material';
-
-export interface Project {
-    title: string;
-    description: string;
-    demo: string;
-    github: string;
-    stack: string;
-    inProgress?: boolean;
-    linkLabel?: string;
-}
+import type { Project } from '../../../data/projects';
+import { colors, mist, tealAlpha } from '../../../styles/tokens';
 
 export const Card: FC<Project> = ({
     title,
@@ -29,9 +23,28 @@ export const Card: FC<Project> = ({
     stack,
     inProgress,
     linkLabel = 'Demo',
+    image,
 }: Project) => {
     const { hoverEnabled } = useMotion();
     const stackItems = stack.split(' · ');
+
+    const screenshot = image ? (
+        <CardMedia
+            component="img"
+            image={image}
+            alt={`Screenshot of ${title}`}
+            loading="lazy"
+            sx={{
+                aspectRatio: '16 / 10',
+                objectFit: 'cover',
+                objectPosition: 'top',
+                borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+                transition: hoverEnabled ? 'opacity 0.3s ease' : 'none',
+                opacity: 0.92,
+                ...(hoverEnabled && { '&:hover': { opacity: 1 } }),
+            }}
+        />
+    ) : null;
 
     return (
         <MuiCard
@@ -49,18 +62,33 @@ export const Card: FC<Project> = ({
                     '&:hover': {
                         transform: 'translateY(-6px)',
                         boxShadow: '0 20px 48px rgba(0, 0, 0, 0.5)',
-                        border: '1px solid rgba(27, 160, 152, 0.35)',
+                        border: `1px solid ${tealAlpha(0.35)}`,
                     },
                 }),
             }}
         >
+            {screenshot && demo ? (
+                <Box
+                    component="a"
+                    href={demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    sx={{ display: 'block' }}
+                >
+                    {screenshot}
+                </Box>
+            ) : (
+                screenshot
+            )}
             <CardHeader
                 title={
                     <Typography
                         variant="h6"
                         component="h3"
                         sx={{
-                            color: '#f0c050',
+                            color: colors.text,
                             fontWeight: 600,
                         }}
                     >
@@ -100,9 +128,9 @@ export const Card: FC<Project> = ({
                             label={item}
                             size="small"
                             sx={{
-                                backgroundColor: 'rgba(200, 218, 235, 0.08)',
-                                color: 'rgba(200, 218, 235, 0.8)',
-                                border: '1px solid rgba(200, 218, 235, 0.15)',
+                                backgroundColor: mist(0.08),
+                                color: mist(0.8),
+                                border: `1px solid ${mist(0.15)}`,
                                 maxWidth: 'none',
                             }}
                         />
@@ -118,13 +146,13 @@ export const Card: FC<Project> = ({
                         variant="outlined"
                         size="small"
                         sx={{
-                            color: '#1ba098',
-                            borderColor: 'rgba(27, 160, 152, 0.5)',
+                            color: colors.teal,
+                            borderColor: tealAlpha(0.5),
                             textTransform: 'none',
                             fontWeight: 500,
                             '&:hover': {
-                                backgroundColor: 'rgba(27, 160, 152, 0.1)',
-                                borderColor: '#1ba098',
+                                backgroundColor: tealAlpha(0.1),
+                                borderColor: colors.teal,
                             },
                         }}
                     >
@@ -139,13 +167,13 @@ export const Card: FC<Project> = ({
                         variant="outlined"
                         size="small"
                         sx={{
-                            color: '#1ba098',
-                            borderColor: 'rgba(27, 160, 152, 0.5)',
+                            color: colors.teal,
+                            borderColor: tealAlpha(0.5),
                             textTransform: 'none',
                             fontWeight: 500,
                             '&:hover': {
-                                backgroundColor: 'rgba(27, 160, 152, 0.1)',
-                                borderColor: '#1ba098',
+                                backgroundColor: tealAlpha(0.1),
+                                borderColor: colors.teal,
                             },
                         }}
                     >

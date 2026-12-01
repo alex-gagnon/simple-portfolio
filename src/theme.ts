@@ -1,103 +1,44 @@
-import { createTheme } from "@mui/material/styles";
-
-
-const { palette } = createTheme()
+import { createTheme } from '@mui/material/styles';
+import { colors, fonts } from './styles/tokens';
+import { LinkBehavior } from './components/ui/LinkBehavior/LinkBehavior';
 
 export const theme = createTheme({
     typography: {
         htmlFontSize: 16,
-        fontFamily: "'Inter', sans-serif",
-        h1: { fontFamily: "'Playfair Display', serif" },
-        h2: { fontFamily: "'Playfair Display', serif" },
-        h3: { fontFamily: "'Playfair Display', serif" },
-        h4: { fontFamily: "'Playfair Display', serif" },
-        h5: { fontFamily: "'Playfair Display', serif" },
-        h6: { fontFamily: "'Playfair Display', serif" },
+        fontFamily: fonts.body,
+        h1: { fontFamily: fonts.display },
+        h2: { fontFamily: fonts.display },
+        h3: { fontFamily: fonts.display },
+        h4: { fontFamily: fonts.display },
+        h5: { fontFamily: fonts.display },
+        h6: { fontFamily: fonts.display },
         body1: {
             fontSize: '1.125rem', // 18px
-            lineHeight: 1.85,
+            lineHeight: 1.65,
         },
         body2: {
             fontSize: '1rem', // 16px
         },
     },
+    components: {
+        MuiButtonBase: {
+            defaultProps: { LinkComponent: LinkBehavior },
+        },
+        MuiLink: {
+            defaultProps: { component: LinkBehavior },
+            styleOverrides: {
+                // Underlines follow the link's own color instead of the palette primary.
+                root: { textDecorationColor: 'color-mix(in srgb, currentColor 45%, transparent)' },
+            },
+        },
+    },
     palette: {
+        primary: { main: colors.teal, contrastText: colors.ink },
+        secondary: { main: colors.gold, contrastText: colors.ink },
+        background: { default: colors.ink },
         text: {
-            primary: '#e8eef4',   // 15:1 contrast on the dark background
-            secondary: '#9db4c8', // ~9:1 — used for captions, helper text, etc.
+            primary: colors.text,
+            secondary: colors.textSecondary,
         },
-        sleepyText: palette.augmentColor({
-            color: {
-                main: '#e8eef4'
-            }
-        }),
-
-        sleepyBackground: {
-            main: '#0C2B46',
-            secondary: '#051622'
-        },
-
-        sleepyButton: palette.augmentColor({
-            color: {
-                main: '#1ba098'
-            }
-        })
-    }
-})
-
-
-declare module "@mui/material/styles" {
-    interface Palette {
-        sleepyText: {
-            main: string
-        };
-
-        sleepyBackground: {
-            main: string
-        }
-        
-        sleepyButton: {
-            main: string
-        };
-    }
-
-    interface PaletteOptions {
-        sleepyText: {
-            main: string
-        };
-
-        sleepyBackground: {
-            main: string
-            secondary?: string
-        }
-        
-        sleepyButton: {
-            main: string
-        };
-    }
-}
-
-
-declare module '@mui/material/AppBar' {
-    interface AppBarPropsColorOverrides {
-        sleepyBackground: true
-        sleepyButton: true;
-        sleepyText: true;
-    }
-}
-
-declare module '@mui/material/Box' {
-    interface BoxPropsColorOverrides {
-        sleepyBackground: true
-        sleepyButton: true;
-        sleepyText: true;
-    }
-}
-
-declare module '@mui/material/Button' {
-    interface ButtonPropsColorOverrides {
-        sleepyBackground: true
-        sleepyButton: true;
-        sleepyText: true;
-    }
-}
+    },
+});

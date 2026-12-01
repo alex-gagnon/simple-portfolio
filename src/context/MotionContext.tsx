@@ -25,16 +25,14 @@ export const MotionProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
 
     const toggleHover = useCallback(() => {
-        setHoverEnabled(prev => {
+        setHoverEnabled((prev) => {
             const next = !prev;
-            try { localStorage.setItem(STORAGE_KEY, String(next)); } catch {}
+            try {
+                localStorage.setItem(STORAGE_KEY, String(next));
+            } catch {}
             return next;
         });
     }, []);
 
-    return (
-        <MotionContext.Provider value={{ hoverEnabled, toggleHover }}>
-            {children}
-        </MotionContext.Provider>
-    );
+    return <MotionContext.Provider value={{ hoverEnabled, toggleHover }}>{children}</MotionContext.Provider>;
 };

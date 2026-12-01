@@ -5,22 +5,36 @@ import { MockTheme } from '../../../MockTheme';
 import { SKILLS } from '../../../data/skills';
 
 describe('SkillsGrid', () => {
-    test('renders section heading', () => {
-        render(<MockTheme><SkillsGrid /></MockTheme>);
+    test('renders heading', () => {
+        render(
+            <MockTheme>
+                <SkillsGrid />
+            </MockTheme>,
+        );
         expect(screen.getByRole('heading', { name: /skills/i })).toBeInTheDocument();
     });
 
     test('renders all skill categories', () => {
-        render(<MockTheme><SkillsGrid /></MockTheme>);
-        Object.keys(SKILLS).forEach(category => {
-            expect(screen.getByText(category)).toBeInTheDocument();
+        render(
+            <MockTheme>
+                <SkillsGrid />
+            </MockTheme>,
+        );
+        Object.keys(SKILLS).forEach((category) => {
+            expect(screen.getByRole('heading', { name: category })).toBeInTheDocument();
         });
     });
 
-    test('renders skill chips', () => {
-        render(<MockTheme><SkillsGrid /></MockTheme>);
-        expect(screen.getByText('Python')).toBeInTheDocument();
-        expect(screen.getByText('TypeScript')).toBeInTheDocument();
-        expect(screen.getByText('Docker')).toBeInTheDocument();
+    test('renders every skill as a chip', () => {
+        render(
+            <MockTheme>
+                <SkillsGrid />
+            </MockTheme>,
+        );
+        Object.values(SKILLS)
+            .flat()
+            .forEach((item) => {
+                expect(screen.getByText(item)).toBeInTheDocument();
+            });
     });
 });

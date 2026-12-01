@@ -9,7 +9,12 @@ const BOOST = 0.18;
 const MAX_BRIGHT = 0.38;
 const BASE_STROKE = 0.055;
 
-interface Hex { cx: number; cy: number; b: number; hue: number }
+interface Hex {
+    cx: number;
+    cy: number;
+    b: number;
+    hue: number;
+}
 
 function hexPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
     ctx.beginPath();
@@ -17,7 +22,8 @@ function hexPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numbe
         const a = (Math.PI / 3) * i - Math.PI / 6;
         const x = cx + r * Math.cos(a);
         const y = cy + r * Math.sin(a);
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
     }
     ctx.closePath();
 }
@@ -47,8 +53,8 @@ export const HexGrid = () => {
     const hexes = useRef<Hex[]>([]);
     const raf = useRef(0);
     const lastTouchEnd = useRef(0);
-    const reducedMotion = typeof window !== 'undefined'
-        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion =
+        typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const { hoverEnabled } = useMotion();
 
     useEffect(() => {

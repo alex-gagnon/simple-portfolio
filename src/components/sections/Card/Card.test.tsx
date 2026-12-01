@@ -42,7 +42,7 @@ describe('<Card />', () => {
         render(
             <MockTheme>
                 <Card {...testCardWithButtons} />
-            </MockTheme>
+            </MockTheme>,
         );
         const heading = screen.getByRole('heading');
         expect(heading).toHaveTextContent(testCardWithButtons.title);
@@ -52,7 +52,7 @@ describe('<Card />', () => {
         render(
             <MockTheme>
                 <Card {...testCardWithButtons} />
-            </MockTheme>
+            </MockTheme>,
         );
         const text = screen.getByText(testCardWithButtons.description);
         expect(text).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe('<Card />', () => {
         render(
             <MockTheme>
                 <Card {...testCardWithButtons} />
-            </MockTheme>
+            </MockTheme>,
         );
         const text = screen.getByText('Demo');
         expect(text).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe('<Card />', () => {
         render(
             <MockTheme>
                 <Card {...testCardNoButtons} />
-            </MockTheme>
+            </MockTheme>,
         );
         const buttons = screen.queryAllByText('Demo');
         expect(buttons).toHaveLength(0);
@@ -82,7 +82,7 @@ describe('<Card />', () => {
         render(
             <MockTheme>
                 <Card {...testCardWithButtons} />
-            </MockTheme>
+            </MockTheme>,
         );
         const text = screen.getByText('GitHub');
         expect(text).toBeInTheDocument();
@@ -92,7 +92,7 @@ describe('<Card />', () => {
         render(
             <MockTheme>
                 <Card {...testCardNoButtons} />
-            </MockTheme>
+            </MockTheme>,
         );
         const buttons = screen.queryAllByText('Github');
         expect(buttons).toHaveLength(0);
@@ -102,7 +102,7 @@ describe('<Card />', () => {
         render(
             <MockTheme>
                 <Card {...testCardWithButtons} />
-            </MockTheme>
+            </MockTheme>,
         );
         expect(screen.getByText('React')).toBeInTheDocument();
         expect(screen.getByText('TypeScript')).toBeInTheDocument();
@@ -113,7 +113,7 @@ describe('<Card />', () => {
         render(
             <MockTheme>
                 <Card {...testCardInProgress} />
-            </MockTheme>
+            </MockTheme>,
         );
         expect(screen.getByText('In Progress')).toBeInTheDocument();
     });
@@ -122,7 +122,7 @@ describe('<Card />', () => {
         render(
             <MockTheme>
                 <Card {...testCardWithButtons} />
-            </MockTheme>
+            </MockTheme>,
         );
         const badges = screen.queryAllByText('In Progress');
         expect(badges).toHaveLength(0);
@@ -132,17 +132,38 @@ describe('<Card />', () => {
         render(
             <MockTheme>
                 <Card {...testCardCustomLabel} />
-            </MockTheme>
+            </MockTheme>,
         );
         expect(screen.getByText('Visit Site')).toBeInTheDocument();
         expect(screen.queryAllByText('Demo')).toHaveLength(0);
+    });
+
+    test('renders a screenshot when image is provided', () => {
+        render(
+            <MockTheme>
+                <Card {...testCardCustomLabel} image="/screenshots/test.webp" />
+            </MockTheme>,
+        );
+        const img = screen.getByAltText(`Screenshot of ${testCardCustomLabel.title}`);
+        expect(img).toHaveAttribute('src', '/screenshots/test.webp');
+        // the screenshot link is a mouse convenience only; the button stays the single accessible link
+        expect(screen.getAllByRole('link', { name: 'Visit Site' })).toHaveLength(1);
+    });
+
+    test('does not render a screenshot when image is not provided', () => {
+        render(
+            <MockTheme>
+                <Card {...testCardWithButtons} />
+            </MockTheme>,
+        );
+        expect(screen.queryAllByRole('img')).toHaveLength(0);
     });
 
     test('demo link opens in a new tab with safe rel attributes', () => {
         render(
             <MockTheme>
                 <Card {...testCardCustomLabel} />
-            </MockTheme>
+            </MockTheme>,
         );
         const link = screen.getByRole('link', { name: 'Visit Site' });
         expect(link).toHaveAttribute('href', testCardCustomLabel.demo);

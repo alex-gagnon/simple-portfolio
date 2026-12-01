@@ -1,0 +1,8 @@
+build
+coverage
+playwright-report
+test-results
+node_modules
+public
+package-lock.json
+e2e/**/*-snapshots
