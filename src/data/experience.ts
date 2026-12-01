@@ -64,18 +64,24 @@ export const EXPERIENCE: Job[] = [
         title: 'Software QA Engineer',
         company: 'Firebrand Technologies',
         period: 'Jul 2019 – Mar 2020',
-        description: 'Joined as a manual tester and taught myself C# and JMeter.',
+        description:
+            "Joined as a manual QA tester and built the team's test automation and performance testing from scratch.",
         highlights: [
-            "Built the team's first automation and performance testing frameworks, saving 1,200+ hours of manual effort a year.",
+            'Taught myself C# to write the automated test suite, saving 1,200+ hours of manual effort a year.',
+            'Made the case for a coded framework over a no-code tool that would have needed extensive custom work, and presented the results to my team and engineering.',
+            'Taught myself JMeter and added load testing that put real numbers on the app’s worst performance problems, which got the attention of upper management.',
         ],
     },
     {
         title: 'Software QA Specialist',
         company: 'Transparent Language',
         period: 'Mar 2018 – Jun 2019',
-        description: 'Manual and exploratory testing across UI and database services.',
+        description:
+            'Joined as a manual QA tester on a language-learning app, and was promoted to database-level testing with SQL and Python scripting.',
         highlights: [
-            'Built Python validation tests for blue/green MongoDB deployments that caught significant data loss during switchovers.',
+            'Wrote my first working program: a Python scan of blue/green MongoDB database swaps, which caught significant data loss during switchovers.',
+            'Built a simple UI for testing backend APIs.',
+            'Traced and tested messages flowing through RabbitMQ.',
         ],
     },
     {
@@ -86,7 +92,7 @@ export const EXPERIENCE: Job[] = [
             'Gunner and team leader on an M1A2 Abrams tank crew, responsible for a team of two and for keeping the tank maintained and mission-ready. Cross-trained to drive, load, and fire. Deployed to Iraq.',
         highlights: [
             'Highest score in my platoon in both tank gunnery and rifle qualification.',
-            'Radio operator for the S3 (operations) section during the Iraq deployment.',
+            'Battalion radio operator for the S3 (operations) section during the Iraq deployment.',
             "Built training programs for the platoon, led the platoon's morning physical training, and ran barracks inspections.",
             'Company armorer after completing the Army armorer course.',
             'Awarded the Army Commendation Medal and the Iraq Campaign Medal with campaign star.',
