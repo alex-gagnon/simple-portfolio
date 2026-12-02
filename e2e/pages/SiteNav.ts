@@ -25,6 +25,14 @@ export class SiteNav {
         this.mobileMenuPanel = page.locator('[id="menu-appbar"]');
     }
 
+    /**
+     * Pages are prerendered, so they look ready before React has hydrated them and attached its handlers.
+     * Wait for the app's ready marker (src/index.tsx) before typing or clicking.
+     */
+    async waitForApp() {
+        await this.page.locator('html[data-app-ready]').waitFor({ state: 'attached' });
+    }
+
     // Scoped to the header and exact: the footer repeats the nav links, and the
     // hero's "See my web design work →" would otherwise match 'Web Design'.
     navLink(name: NavLabel): Locator {

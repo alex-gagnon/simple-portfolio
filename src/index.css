@@ -16,8 +16,9 @@ code {
 
 /* Visible keyboard focus. MUI removes the browser outline on ButtonBase,
    so target its focus-visible class too. Text inputs keep their own
-   teal focus border instead of a second ring. */
-:focus-visible:not(input):not(textarea),
+   teal focus border instead of a second ring. <main> only takes focus from
+   the skip link, so it doesn't get a ring around the whole page. */
+:focus-visible:not(input):not(textarea):not(main),
 .Mui-focusVisible {
     outline: 2px solid #f0c050 !important;
     outline-offset: 2px;

@@ -98,6 +98,44 @@ test.describe('Projects Section', () => {
             .boundingBox();
         expect(featuredBox!.y).toBeLessThan(firstCardBox!.y);
     });
+
+    test('QE Marketplace is a second case study, after Pilot Regs, with no outbound link', async ({ homePage }) => {
+        const pilotRegs = homePage.projectsSection.locator('article[aria-labelledby="featured-project-title"]');
+        const qe = homePage.projectsSection.locator('article[aria-labelledby="qe-marketplace-title"]');
+        await expect(qe.getByRole('heading', { level: 3, name: 'QE Marketplace' })).toBeVisible();
+        await expect(qe.getByRole('link')).toHaveCount(0);
+        await expect(qe.getByRole('img')).toHaveCount(0);
+        expect((await pilotRegs.boundingBox())!.y).toBeLessThan((await qe.boundingBox())!.y);
+    });
+
+    test('"This Portfolio" is no longer a project card', async ({ homePage }) => {
+        await expect(homePage.projectsSection.getByRole('heading', { name: 'This Portfolio' })).toHaveCount(0);
+    });
+});
+
+test.describe('Featured project on small screens', () => {
+    for (const width of [390, 768]) {
+        test.describe(`${width}px wide`, () => {
+            test.use({ viewport: { width, height: 900 } });
+
+            test('reads problem, then screenshot, then how it works, then results and the live link', async ({
+                homePage,
+            }) => {
+                const article = homePage.projectsSection.locator('article[aria-labelledby="featured-project-title"]');
+                await article.scrollIntoViewIfNeeded();
+                const top = async (locator: ReturnType<typeof article.locator>) => (await locator.boundingBox())!.y;
+                const problem = await top(article.getByRole('heading', { name: 'The problem' }));
+                const screenshot = await top(article.getByAltText('Screenshot of Pilot Regs'));
+                const how = await top(article.getByRole('heading', { name: 'How it works' }));
+                const results = await top(article.getByText('20 min → 30 sec'));
+                const link = await top(article.getByRole('link', { name: 'Try it live' }));
+                expect(problem).toBeLessThan(screenshot);
+                expect(screenshot).toBeLessThan(how);
+                expect(how).toBeLessThan(results);
+                expect(results).toBeLessThan(link);
+            });
+        });
+    }
 });
 
 test.describe('Web Design Section', () => {
@@ -187,11 +225,69 @@ test.describe('Visual Regressions - Dynamic Content', () => {
 });
 
 test.describe('Local Storage Persistance', () => {
-    test('hover toggle state persists across reload', async ({ homePage }) => {
+    test('hover toggle state persists across reload', async ({ homePage, isMobile }) => {
+        test.skip(!!isMobile, 'The toggle is hidden on touch devices');
         await expect(homePage.toggleHoverTheme).toHaveAttribute('aria-label', 'Disable hover effects');
         await homePage.clickHoverToggle();
 
         await homePage.page.reload();
         await expect(homePage.toggleHoverTheme).toHaveAttribute('aria-label', 'Enable hover effects');
+    });
+});
+
+test.describe('Hover effects toggle', () => {
+    test('is hidden on touch devices and has a 44px target elsewhere', async ({ homePage, isMobile }) => {
+        if (isMobile) {
+            // Hidden with a CSS media query, so the prerendered markup is the same on every device.
+            await expect(homePage.toggleHoverTheme).toBeHidden();
+            return;
+        }
+        const box = await homePage.toggleHoverTheme.boundingBox();
+        expect(box!.width).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(44);
+    });
+});
+
+test.describe('Skip link', () => {
+    test('is the first Tab stop and moves focus to the main content', async ({
+        homePage,
+        browserName,
+        isMobile,
+    }, testInfo) => {
+        test.skip(
+            browserName === 'webkit' || !!isMobile || testInfo.project.name === 'Microsoft Edge',
+            'Mobile, Safari, and Edge headless tab-to-link navigation not applicable',
+        );
+        const page = homePage.page;
+        const skipLink = page.getByRole('link', { name: 'Skip to content' });
+        await expect(skipLink).not.toBeInViewport();
+
+        await page.keyboard.press('Tab');
+        await expect(skipLink).toBeFocused();
+        await expect(skipLink).toBeInViewport();
+
+        await page.keyboard.press('Enter');
+        await expect(page.getByRole('main')).toBeFocused();
+        // The next Tab continues from the page content, past the header nav.
+        await page.keyboard.press('Tab');
+        await expect(page.getByRole('banner').locator(':focus')).toHaveCount(0);
+    });
+});
+
+test.describe('Tap targets', () => {
+    test('small inline and footer links are at least 24px tall', async ({ homePage }) => {
+        const page = homePage.page;
+        const footer = page.getByRole('contentinfo');
+        const links = [
+            homePage.heroWebDesignLink,
+            footer.getByRole('link', { name: 'admin@alex-gagnon.com' }),
+            ...['About', 'Experience', 'Projects', 'Web Design', 'Contact'].map((name) =>
+                footer.getByRole('link', { name, exact: true }),
+            ),
+        ];
+        for (const link of links) {
+            const box = await link.boundingBox();
+            expect(box!.height, await link.textContent()).toBeGreaterThanOrEqual(24);
+        }
     });
 });

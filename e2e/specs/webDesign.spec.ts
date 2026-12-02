@@ -59,7 +59,7 @@ test.describe('Web Design Page', () => {
         );
         const html = await (await request.get('/web-design/')).text();
         expect(html).toContain('<title>Website Design for Small Businesses | Alex Gagnon</title>');
-        expect(html).toContain('<meta property="og:image" content="https://alex-gagnon.com/og-web-design.png"');
+        expect(html).toContain('<meta property="og:image" content="https://alex-gagnon.com/og-web-design.jpg"');
     });
 
     test('should pass basic WCAG rules', async ({ webDesignPage }) => {

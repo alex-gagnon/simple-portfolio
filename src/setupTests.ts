@@ -11,16 +11,19 @@ const mockIntersectionObserver = vi.fn(
 );
 vi.stubGlobal('IntersectionObserver', mockIntersectionObserver);
 
-Object.defineProperty(window, 'scrollY', { value: 0, writable: true });
+// Browser-only stubs; skipped in `@vitest-environment node` tests (e.g. the build-time render).
+if (typeof window !== 'undefined') {
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true });
 
-Object.defineProperty(window, 'matchMedia', {
-    writable: true,
-    value: vi.fn((query: string) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-    })),
-});
+    Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        value: vi.fn((query: string) => ({
+            matches: false,
+            media: query,
+            onchange: null,
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+            dispatchEvent: vi.fn(),
+        })),
+    });
+}

@@ -11,7 +11,7 @@ import {
     SectionHeading,
     SkillsGrid,
 } from '../../components';
-import { FEATURED_PROJECT, PROJECTS } from '../../data/projects';
+import { FEATURED_PROJECTS, PROJECTS } from '../../data/projects';
 import { WEB_DESIGN_SITES } from '../../data/webDesign';
 import { panelSx } from '../../styles/shared';
 import { colors, tealAlpha } from '../../styles/tokens';
@@ -20,7 +20,7 @@ import { colors, tealAlpha } from '../../styles/tokens';
 const proseSx = { maxWidth: '70ch' } as const;
 
 export const Home = () => (
-    <Box color="text.primary" sx={{ display: 'flex', flexDirection: 'column', pb: 10 }}>
+    <Box color="text.primary" sx={{ display: 'flex', flexDirection: 'column' }}>
         <Hero />
 
         {/* About + Skills, then Highlights */}
@@ -51,14 +51,16 @@ export const Home = () => (
             </Box>
         </Box>
 
-        {/* Personal Projects */}
+        {/* Projects: featured case studies, then smaller personal projects */}
         <Box id="projects" component="section" sx={panelSx}>
             <RevealSection>
-                <SectionHeading>Personal Projects</SectionHeading>
+                <SectionHeading>Projects</SectionHeading>
             </RevealSection>
-            <RevealSection sx={{ mb: 3 }}>
-                <FeaturedProject {...FEATURED_PROJECT} />
-            </RevealSection>
+            {FEATURED_PROJECTS.map((project) => (
+                <RevealSection key={project.id} sx={{ mb: 3 }}>
+                    <FeaturedProject {...project} />
+                </RevealSection>
+            ))}
             <Grid container spacing={3}>
                 {PROJECTS.map((project, i) => (
                     <Grid key={project.title} size={{ xs: 12, md: 4 }}>
@@ -102,7 +104,6 @@ export const Home = () => (
                             color: colors.teal,
                             borderColor: tealAlpha(0.6),
                             fontWeight: 600,
-                            textTransform: 'none',
                             '&:hover': { borderColor: colors.teal, backgroundColor: tealAlpha(0.1) },
                         }}
                     >

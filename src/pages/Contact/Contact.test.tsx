@@ -34,4 +34,28 @@ describe('Contact page', () => {
         renderPage();
         expect(screen.queryAllByRole('button', { pressed: true })).toHaveLength(0);
     });
+
+    it('shows the general intro when no topic is in the URL', () => {
+        renderPage();
+        const intro = screen.getByTestId('contact-intro');
+        expect(intro).toHaveTextContent(/^Whether it's a role on your team, a tooling or automation problem/);
+        expect(intro).not.toHaveTextContent(/small business/i);
+    });
+
+    it('keeps the general intro for non-website topics', () => {
+        window.history.replaceState(null, '', '/contact?topic=engineering');
+        renderPage();
+        expect(screen.getByTestId('contact-intro')).toHaveTextContent(/^Whether it's a role on your team/);
+    });
+
+    it('speaks to small-business owners when ?topic=website', () => {
+        window.history.replaceState(null, '', '/contact?topic=website');
+        renderPage();
+        const intro = screen.getByTestId('contact-intro');
+        expect(intro).toHaveTextContent(/^Running a small business and need a website/);
+        expect(intro).toHaveTextContent("I'll get back to you personally.");
+        expect(intro).not.toHaveTextContent(/a role on your team/);
+        // No promised reply time
+        expect(intro).not.toHaveTextContent(/\b(hours?|days?|business day|24|48)\b/i);
+    });
 });

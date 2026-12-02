@@ -1,27 +1,48 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import React, { useEffect } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
+import { CacheProvider } from '@emotion/react';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource/playfair-display/latin-400.css';
+import '@fontsource/playfair-display/latin-700.css';
 import './index.css';
-import { Contact, Home, WebDesign } from './pages';
-import Portfolio from './Portfolio';
-import { HOME_SECTION_IDS } from './constants/nav';
+import { AppRoutes, normalizePath, preloadRoute } from './App';
+import { createEmotionCache } from './emotionCache';
 
 const container = document.getElementById('root') as HTMLElement;
-const root = createRoot(container);
 
-root.render(
+/**
+ * Marks <html data-app-ready> once React has hydrated (or rendered) the page and its handlers are attached.
+ * The prerendered page looks ready before that; e2e tests wait for this before typing or clicking.
+ * A parent's effect runs after its children's, so this fires after the whole page.
+ */
+const AppReady = ({ children }: { children: React.ReactNode }) => {
+    useEffect(() => {
+        document.documentElement.dataset.appReady = 'true';
+    }, []);
+    return children;
+};
+
+const app = (
     <React.StrictMode>
-        <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Portfolio />}>
-                    <Route index element={<Home />} />
-                    {HOME_SECTION_IDS.map((id) => (
-                        <Route key={id} path={id} element={<Home />} />
-                    ))}
-                    <Route path="web-design" element={<WebDesign />} />
-                    <Route path="contact" element={<Contact />} />
-                </Route>
-            </Routes>
-        </BrowserRouter>
-    </React.StrictMode>,
+        <CacheProvider value={createEmotionCache()}>
+            <BrowserRouter>
+                <AppReady>
+                    <AppRoutes />
+                </AppReady>
+            </BrowserRouter>
+        </CacheProvider>
+    </React.StrictMode>
 );
+
+// The build writes each page's markup into its HTML file (scripts/prerender.mjs) and records which path it
+// was rendered for. Hydrate only when that matches the URL: after the 404.html redirect, or in `npm run dev`,
+// the markup is for another page (or missing), so render from scratch instead.
+const prerenderedPath = container.dataset.prerenderedPath;
+if (prerenderedPath && prerenderedPath === normalizePath(window.location.pathname)) {
+    // Load an on-demand page's code first so hydration doesn't suspend and blank the page.
+    void preloadRoute(window.location.pathname).then(() => hydrateRoot(container, app));
+} else {
+    container.textContent = '';
+    createRoot(container).render(app);
+}

@@ -1,8 +1,9 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { HOME_SECTION_IDS } from './src/constants/nav';
+import { HOME_SECTION_IDS } from './src/constants/nav.ts';
 
 const SITE = 'https://alex-gagnon.com';
 
@@ -18,7 +19,7 @@ const PAGES = [
         title: 'Website Design for Small Businesses | Alex Gagnon',
         description:
             'Websites for small businesses on the New Hampshire Seacoast: design and build, domain and hosting, Google basics, and help after launch.',
-        image: `${SITE}/og-web-design.png`,
+        image: `${SITE}/og-web-design.jpg`,
         imageAlt: 'Alex Gagnon: websites for small businesses on the New Hampshire Seacoast',
     },
     {
@@ -26,7 +27,7 @@ const PAGES = [
         title: 'Contact | Alex Gagnon',
         description:
             'Get in touch with Alex Gagnon about a role, a tooling or automation problem, or a website for your business.',
-        image: `${SITE}/og-image.png`,
+        image: `${SITE}/og-image.jpg`,
         imageAlt: 'Alex Gagnon: developer tooling, test platforms, and AI agents',
     },
 ];
@@ -40,13 +41,17 @@ const escapeHtml = (s: string) =>
 
 function staticPageMeta(): Plugin {
     let outDir = 'build';
+    let ssr = false;
     return {
         name: 'static-page-meta',
         apply: 'build',
         configResolved(config) {
             outDir = config.build.outDir;
+            ssr = !!config.build.ssr;
         },
         async closeBundle() {
+            // The server build (scripts/prerender.mjs) has no index.html; page markup is added after this step.
+            if (ssr) return;
             const base = await readFile(join(outDir, 'index.html'), 'utf8');
             for (const page of PAGES) {
                 const url = `${SITE}/${page.path}/`;
@@ -83,10 +88,48 @@ function staticPageMeta(): Plugin {
     };
 }
 
+/**
+ * `vite preview` answers `/projects` with the root index.html; GitHub Pages serves `projects/index.html`
+ * (via a redirect to `/projects/`). Serve the page's own file so the preview, and the e2e tests run
+ * against it, get the same prerendered HTML as the live site.
+ */
+function previewDirectoryIndex(): Plugin {
+    return {
+        name: 'preview-directory-index',
+        configurePreviewServer(server) {
+            const outDir = server.config.build.outDir;
+            server.middlewares.use((req, _res, next) => {
+                const [path, query] = (req.url ?? '/').split(/\?(.*)/s, 2);
+                const dir = path.replace(/\/+$/, '');
+                if (dir && !/\.[a-z0-9]+$/i.test(dir) && existsSync(join(outDir, dir, 'index.html'))) {
+                    req.url = `${dir}/index.html${query ? `?${query}` : ''}`;
+                }
+                next();
+            });
+        },
+    };
+}
+
 export default defineConfig({
-    plugins: [react(), staticPageMeta()],
+    plugins: [react(), staticPageMeta(), previewDirectoryIndex()],
     base: '/',
     build: {
         outDir: 'build',
+        rolldownOptions: {
+            output: {
+                // Libraries change far less often than site code, so they get their own
+                // long-cached chunks and a content edit only invalidates the small app chunk.
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: 'react',
+                            test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+                            priority: 2,
+                        },
+                        { name: 'mui', test: /node_modules[\\/](@mui|@emotion)[\\/]/, priority: 1 },
+                    ],
+                },
+            },
+        },
     },
 });

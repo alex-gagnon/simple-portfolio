@@ -4,7 +4,7 @@ import { SectionHeading } from '../../ui/SectionHeading/SectionHeading';
 import { RevealSection } from '../../ui/RevealSection/RevealSection';
 import { HIGHLIGHTS } from '../../../data/highlights';
 import { useMotion } from '../../../context/MotionContext';
-import { colors, mist, tealAlpha } from '../../../styles/tokens';
+import { colors, fonts, mist, tealAlpha } from '../../../styles/tokens';
 
 export const Highlights = () => {
     const { hoverEnabled } = useMotion();
@@ -38,7 +38,7 @@ export const Highlights = () => {
                                 <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, mb: 0.5 }}>
                                     <Typography
                                         sx={{
-                                            fontFamily: "'Playfair Display', serif",
+                                            fontFamily: fonts.display,
                                             fontSize: { xs: '2.5rem', md: '3rem' },
                                             fontWeight: 700,
                                             color: colors.gold,

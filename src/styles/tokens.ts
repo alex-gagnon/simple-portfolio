@@ -28,6 +28,6 @@ export const mist = (alpha: number) => `rgba(${MIST}, ${alpha})`;
 export const tealAlpha = (alpha: number) => `rgba(${TEAL_RGB}, ${alpha})`;
 
 export const fonts = {
-    body: "'Inter', sans-serif",
+    body: "'Inter Variable', 'Inter', sans-serif",
     display: "'Playfair Display', serif",
 } as const;

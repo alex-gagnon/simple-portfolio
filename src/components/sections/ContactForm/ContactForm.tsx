@@ -11,6 +11,7 @@ import {
     Typography,
 } from '@mui/material';
 import { colors, mist, tealAlpha } from '../../../styles/tokens';
+import { primaryButtonSx } from '../../../styles/shared';
 
 const FORMSPARK_URL = (import.meta.env.VITE_FORMSPARK_URL as string) || 'https://submit-form.com/not-configured';
 
@@ -35,6 +36,10 @@ type FieldName = keyof Fields;
 const emptyFields: Fields = { name: '', email: '', message: '' };
 
 /** Sent with each submission so inquiries can be sorted in Formspark. */
+/** Shown after sending, and when sending fails. */
+export const SUCCESS_MESSAGE = "Thanks for reaching out. I'll get back to you soon.";
+export const ERROR_MESSAGE = 'Something went wrong. Try emailing admin@alex-gagnon.com directly.';
+
 export const CONTACT_TOPICS = [
     { value: 'Engineering', label: 'A role or engineering work', placeholder: '' },
     {
@@ -96,7 +101,7 @@ export const ContactForm = ({ defaultTopic }: ContactFormProps = {}) => {
             setSubmitted(true);
         } catch (err) {
             console.error('ContactForm submission error:', err);
-            setError('Something went wrong — try emailing admin@alex-gagnon.com directly.');
+            setError(ERROR_MESSAGE);
         } finally {
             setSubmitting(false);
         }
@@ -116,9 +121,7 @@ export const ContactForm = ({ defaultTopic }: ContactFormProps = {}) => {
             >
                 <Typography sx={{ color: colors.teal, fontSize: '1.5rem', mb: 1 }}>✓</Typography>
                 <Typography sx={{ color: colors.text, fontWeight: 600, mb: 1 }}>Message sent!</Typography>
-                <Typography sx={{ color: mist(0.65), fontSize: '0.9rem' }}>
-                    Thanks for reaching out — I'll get back to you soon.
-                </Typography>
+                <Typography sx={{ color: mist(0.65), fontSize: '0.9rem' }}>{SUCCESS_MESSAGE}</Typography>
             </Paper>
         );
     }
@@ -176,7 +179,6 @@ export const ContactForm = ({ defaultTopic }: ContactFormProps = {}) => {
                             size="small"
                             sx={{
                                 color: mist(0.85),
-                                textTransform: 'none',
                                 px: 2,
                                 '&.Mui-selected, &.Mui-selected:hover': {
                                     color: colors.ink,
@@ -196,6 +198,7 @@ export const ContactForm = ({ defaultTopic }: ContactFormProps = {}) => {
                         fullWidth
                         label="Name"
                         name="name"
+                        autoComplete="name"
                         required
                         value={fields.name}
                         onChange={handleChange}
@@ -209,6 +212,7 @@ export const ContactForm = ({ defaultTopic }: ContactFormProps = {}) => {
                         label="Email"
                         name="email"
                         type="email"
+                        autoComplete="email"
                         required
                         value={fields.email}
                         onChange={handleChange}
@@ -237,21 +241,17 @@ export const ContactForm = ({ defaultTopic }: ContactFormProps = {}) => {
             )}
             <Button
                 type="submit"
-                variant="outlined"
+                variant="contained"
+                disableElevation
                 disabled={submitting}
                 sx={{
+                    ...primaryButtonSx,
                     alignSelf: 'flex-start',
-                    color: colors.teal,
-                    borderColor: colors.teal,
-                    fontWeight: 600,
-                    textTransform: 'none',
-                    fontSize: '1rem',
                     px: 4,
-                    '&:hover': { backgroundColor: tealAlpha(0.1), borderColor: colors.teal },
-                    '&.Mui-disabled': { borderColor: tealAlpha(0.3), color: tealAlpha(0.4) },
+                    '&.Mui-disabled': { backgroundColor: tealAlpha(0.3), color: colors.ink },
                 }}
             >
-                {submitting ? <CircularProgress size={20} sx={{ color: colors.teal }} /> : 'Send message'}
+                {submitting ? <CircularProgress size={20} sx={{ color: colors.ink }} /> : 'Send message'}
             </Button>
         </Paper>
     );

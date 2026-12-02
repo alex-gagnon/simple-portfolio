@@ -30,4 +30,19 @@ describe('Highlights', () => {
             expect(screen.getByText(label)).toBeInTheDocument();
         });
     });
+
+    it('shows QE Marketplace adoption in place of deployment frequency, keeping four cards', () => {
+        renderHighlights();
+        expect(HIGHLIGHTS).toHaveLength(4);
+        expect(screen.getByText('QE Marketplace Adoption')).toBeInTheDocument();
+        expect(screen.getByText('30+')).toBeInTheDocument();
+        expect(screen.getByText('engineers')).toBeInTheDocument();
+        expect(screen.queryByText('Deployment Frequency')).not.toBeInTheDocument();
+        expect(screen.queryByText('40%')).not.toBeInTheDocument();
+    });
+
+    it('mentions "30+ engineers" only once across the cards', () => {
+        const mentions = HIGHLIGHTS.filter((c) => /30\+/.test(`${c.stat} ${c.detail}`));
+        expect(mentions).toHaveLength(1);
+    });
 });

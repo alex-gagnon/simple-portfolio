@@ -16,5 +16,6 @@ export class ContactPage extends SiteNav {
 
     async goto(query = '') {
         await this.page.goto(`/contact${query}`);
+        await this.waitForApp();
     }
 }

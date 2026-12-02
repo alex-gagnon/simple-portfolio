@@ -22,7 +22,8 @@ export const ContactCta = ({ heading, text, buttonLabel, href }: ContactCtaProps
             justifyContent: 'space-between',
             gap: 3,
             p: { xs: 3, sm: 4, md: 5 },
-            mb: { xs: 5, md: 7 },
+            // Always the last block on its page; the page shell sets the gap above the footer.
+            mb: 0,
             borderRadius: 3,
             background: `linear-gradient(120deg, ${tealAlpha(0.14)}, rgba(6, 18, 32, 0.5))`,
             border: `1px solid ${tealAlpha(0.3)}`,
@@ -32,7 +33,13 @@ export const ContactCta = ({ heading, text, buttonLabel, href }: ContactCtaProps
             <Typography
                 id="contact-cta-heading"
                 variant="h2"
-                sx={{ fontSize: { xs: '1.6rem', md: '2rem' }, color: colors.gold, mb: 1 }}
+                // Same serif and weight as the section headings, one size step smaller.
+                sx={{
+                    fontSize: { xs: '1.6rem', md: '2rem', lg: '2.25rem' },
+                    fontWeight: 700,
+                    color: colors.gold,
+                    mb: 1,
+                }}
             >
                 {heading}
             </Typography>

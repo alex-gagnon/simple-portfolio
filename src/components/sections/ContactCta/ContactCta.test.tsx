@@ -10,7 +10,8 @@ describe('ContactCta', () => {
                 <ContactCta heading="Let's talk" text="Say hi" buttonLabel="Get in touch" href="/contact" />
             </MockTheme>,
         );
-        expect(screen.getByRole('heading', { name: "Let's talk" })).toBeInTheDocument();
+        // Bold display serif, like the section headings (MUI's h2 variant defaults to a light 300)
+        expect(screen.getByRole('heading', { name: "Let's talk" })).toHaveStyle({ fontWeight: '700' });
         expect(screen.getByRole('link', { name: 'Get in touch' })).toHaveAttribute('href', '/contact');
     });
 });

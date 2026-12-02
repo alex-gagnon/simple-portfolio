@@ -41,5 +41,6 @@ export class HomePage extends SiteNav {
 
     async goto() {
         await this.page.goto('/');
+        await this.waitForApp();
     }
 }

@@ -31,6 +31,15 @@ test.describe('Contact Page', () => {
         await expect(contactPage.contactForm.messageField).toHaveAttribute('placeholder', /What does your business do/);
     });
 
+    test('intro speaks to small-business owners only when ?topic=website', async ({ contactPage }) => {
+        const intro = contactPage.page.getByTestId('contact-intro');
+        await contactPage.goto();
+        await expect(intro).toHaveText(/^Whether it's a role on your team/);
+        await contactPage.goto('?topic=website');
+        await expect(intro).toHaveText(/^Running a small business and need a website/);
+        await expect(intro).toContainText("I'll get back to you personally.");
+    });
+
     test('topic toggle is exclusive', async ({ contactPage }) => {
         await contactPage.goto();
         await contactPage.contactForm.topic('A role or engineering work').click();

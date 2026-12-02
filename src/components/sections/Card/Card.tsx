@@ -83,6 +83,8 @@ export const Card: FC<Project> = ({
                 screenshot
             )}
             <CardHeader
+                // Title sits right on top of its description, not a full section gap away.
+                sx={{ pb: 0 }}
                 title={
                     <Typography
                         variant="h6"
@@ -109,7 +111,7 @@ export const Card: FC<Project> = ({
                     ) : undefined
                 }
             />
-            <CardContent sx={{ flexGrow: 1 }}>
+            <CardContent sx={{ flexGrow: 1, pt: 1 }}>
                 <Typography
                     variant="body2"
                     sx={{
@@ -148,7 +150,6 @@ export const Card: FC<Project> = ({
                         sx={{
                             color: colors.teal,
                             borderColor: tealAlpha(0.5),
-                            textTransform: 'none',
                             fontWeight: 500,
                             '&:hover': {
                                 backgroundColor: tealAlpha(0.1),
@@ -169,7 +170,6 @@ export const Card: FC<Project> = ({
                         sx={{
                             color: colors.teal,
                             borderColor: tealAlpha(0.5),
-                            textTransform: 'none',
                             fontWeight: 500,
                             '&:hover': {
                                 backgroundColor: tealAlpha(0.1),

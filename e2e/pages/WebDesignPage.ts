@@ -23,5 +23,6 @@ export class WebDesignPage extends SiteNav {
 
     async goto() {
         await this.page.goto('/web-design');
+        await this.waitForApp();
     }
 }

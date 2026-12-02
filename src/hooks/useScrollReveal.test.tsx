@@ -1,5 +1,15 @@
 import { renderHook } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { useScrollReveal } from './useScrollReveal';
+
+const mockReducedMotion = () =>
+    vi
+        .spyOn(window, 'matchMedia')
+        .mockImplementation(
+            (query: string) => ({ matches: query.includes('reduce'), media: query }) as unknown as MediaQueryList,
+        );
+
+const Probe = () => <span>{String(useScrollReveal().visible)}</span>;
 
 describe('useScrollReveal', () => {
     it('starts as not visible', () => {
@@ -30,5 +40,20 @@ describe('useScrollReveal', () => {
         }
 
         expect(result.current.visible).toBe(false); // ref not attached in jsdom, graceful no-op
+    });
+
+    describe('reduced motion', () => {
+        afterEach(() => vi.restoreAllMocks());
+
+        it('shows content right away', () => {
+            mockReducedMotion();
+            const { result } = renderHook(() => useScrollReveal());
+            expect(result.current.visible).toBe(true);
+        });
+
+        it('renders hidden at build time, so hydration starts from the same markup', () => {
+            mockReducedMotion();
+            expect(renderToString(<Probe />)).toContain('false');
+        });
     });
 });

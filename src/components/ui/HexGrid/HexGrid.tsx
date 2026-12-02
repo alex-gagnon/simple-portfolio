@@ -8,6 +8,8 @@ const DECAY = 0.96;
 const BOOST = 0.18;
 const MAX_BRIGHT = 0.38;
 const BASE_STROKE = 0.055;
+/** Brightness change below this per frame counts as settled, so the loop can stop. */
+const SETTLED = 0.0005;
 
 interface Hex {
     cx: number;
@@ -52,6 +54,8 @@ export const HexGrid = () => {
     const mouse = useRef({ x: -9999, y: -9999 });
     const hexes = useRef<Hex[]>([]);
     const raf = useRef(0);
+    const running = useRef(false);
+    const pointerMoved = useRef(false);
     const lastTouchEnd = useRef(0);
     const reducedMotion =
         typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -60,12 +64,14 @@ export const HexGrid = () => {
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;
-        const ctx = canvas.getContext('2d')!;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
 
         const resize = () => {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
             hexes.current = buildGrid(canvas.width, canvas.height);
+            if (!running.current) drawStatic();
         };
 
         const drawStatic = () => {
@@ -78,20 +84,26 @@ export const HexGrid = () => {
             }
         };
 
+        // Redraws only while something is changing: the loop stops once the glow has faded
+        // (or holds steady under a still pointer) and the next pointer move restarts it.
         const animate = () => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             const { x: mx, y: my } = mouse.current;
+            let changing = pointerMoved.current;
+            pointerMoved.current = false;
 
             for (const h of hexes.current) {
                 const dx = h.cx - mx;
                 const dy = h.cy - my;
                 const dist = Math.sqrt(dx * dx + dy * dy);
 
+                const before = h.b;
                 if (dist < GLOW_RADIUS) {
                     const strength = (1 - dist / GLOW_RADIUS) ** 2;
                     h.b = Math.min(h.b + strength * BOOST, MAX_BRIGHT);
                 }
                 h.b *= DECAY;
+                if (Math.abs(h.b - before) > SETTLED) changing = true;
 
                 hexPath(ctx, h.cx, h.cy, HEX_SIZE - GAP);
 
@@ -106,6 +118,17 @@ export const HexGrid = () => {
                 ctx.stroke();
             }
 
+            if (changing) {
+                raf.current = requestAnimationFrame(animate);
+            } else {
+                running.current = false;
+            }
+        };
+
+        const start = () => {
+            pointerMoved.current = true;
+            if (running.current) return;
+            running.current = true;
             raf.current = requestAnimationFrame(animate);
         };
 
@@ -113,29 +136,30 @@ export const HexGrid = () => {
             // Ignore synthetic mouse events the browser fires after a touch sequence
             if (Date.now() - lastTouchEnd.current < 500) return;
             mouse.current = { x: e.clientX, y: e.clientY };
+            start();
         };
         const onTouchMove = (e: TouchEvent) => {
             mouse.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            start();
         };
         const onTouchEnd = () => {
             lastTouchEnd.current = Date.now();
             mouse.current = { x: -9999, y: -9999 };
+            start();
         };
 
         resize();
         window.addEventListener('resize', resize);
 
-        if (reducedMotion || !hoverEnabled) {
-            drawStatic();
-        } else {
+        if (!reducedMotion && hoverEnabled) {
             window.addEventListener('mousemove', onMouseMove);
             window.addEventListener('touchmove', onTouchMove, { passive: true });
             window.addEventListener('touchend', onTouchEnd);
-            raf.current = requestAnimationFrame(animate);
         }
 
         return () => {
             cancelAnimationFrame(raf.current);
+            running.current = false;
             window.removeEventListener('resize', resize);
             window.removeEventListener('mousemove', onMouseMove);
             window.removeEventListener('touchmove', onTouchMove);

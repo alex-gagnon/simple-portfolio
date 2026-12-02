@@ -21,6 +21,14 @@ import { LinkBehavior } from '../../ui/LinkBehavior/LinkBehavior';
 import { useMotion } from '../../../context/MotionContext';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { colors, mist, tealAlpha } from '../../../styles/tokens';
+import { PAGE_MAX_WIDTH, pageGutterSx } from '../../../styles/shared';
+
+/**
+ * Phones and tablets without a mouse: hover effects never fire there, so the toggle would do nothing.
+ * `pointer: coarse` keeps it on desktops that report no pointer at all (e.g. headless browsers).
+ * Hidden with CSS rather than a JS media query so the prerendered markup matches every device.
+ */
+const TOUCH_ONLY_QUERY = '(hover: none) and (pointer: coarse)';
 const buttonFontSize = 18;
 
 export const Header = () => {
@@ -29,6 +37,7 @@ export const Header = () => {
     const activeSection = useActiveSection(SECTION_IDS);
     const pageId = pageNavId(useLocation().pathname);
     const { hoverEnabled, toggleHover } = useMotion();
+    const hoverLabel = hoverEnabled ? 'Disable hover effects' : 'Enable hover effects';
 
     const handleCloseNavMenu = () => {
         setAnchorElNav(null);
@@ -48,11 +57,12 @@ export const Header = () => {
                     'background-color 0.35s ease, backdrop-filter 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease',
             }}
         >
-            <Container maxWidth={false}>
-                <Toolbar sx={{ py: 1.5 }}>
+            <Container maxWidth={false} sx={{ ...pageGutterSx, maxWidth: PAGE_MAX_WIDTH, mx: 'auto' }}>
+                <Toolbar disableGutters sx={{ py: 1.5 }}>
                     <Box
                         component={LinkBehavior}
                         href="/"
+                        aria-label="Home"
                         sx={{ mr: 5, display: { xs: 'none', md: 'flex' }, lineHeight: 0 }}
                     >
                         <Logo size={72} />
@@ -116,6 +126,7 @@ export const Header = () => {
                     <Box
                         component={LinkBehavior}
                         href="/"
+                        aria-label="Home"
                         sx={{ flexGrow: 1, display: { xs: 'flex', md: 'none' }, lineHeight: 0 }}
                     >
                         <Logo size={60} />
@@ -163,13 +174,12 @@ export const Header = () => {
                         <SocialLinks iconSize={30} />
                     </Box>
 
-                    <Tooltip title={hoverEnabled ? 'Disable hover effects' : 'Enable hover effects'}>
+                    <Tooltip title={hoverLabel}>
                         <IconButton
                             data-testid="toggleHoverTheme"
                             onClick={toggleHover}
-                            aria-label={hoverEnabled ? 'Disable hover effects' : 'Enable hover effects'}
-                            size="small"
-                            sx={{ ml: 1 }}
+                            aria-label={hoverLabel}
+                            sx={{ ml: 1, width: 44, height: 44, [`@media ${TOUCH_ONLY_QUERY}`]: { display: 'none' } }}
                         >
                             <AutoAwesomeIcon
                                 sx={{

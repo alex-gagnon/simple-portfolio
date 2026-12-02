@@ -53,8 +53,10 @@ export const EXPERIENCE: Job[] = [
         title: 'Test Automation Software Engineer',
         company: 'Escher Group',
         period: 'Mar 2020 – May 2021',
-        description: 'Built Python automation frameworks for point-of-sale and mobile products.',
+        description:
+            'Built UI test automation for point-of-sale systems with Python and Gauge, working in Azure environments.',
         highlights: [
+            'Built the first mobile test automation, using Appium.',
             'Production bugs cut by 10% with the new frameworks.',
             '1,000+ developer hours a year saved by CI/CD pipelines on Bamboo and Azure.',
             '500+ hours of manual analysis cut by an internal monitoring app.',
@@ -89,13 +91,10 @@ export const EXPERIENCE: Job[] = [
         company: 'United States Army',
         period: 'Jul 2010 – Nov 2013',
         description:
-            'Gunner and team leader on an M1A2 Abrams tank crew, responsible for a team of two and for keeping the tank maintained and mission-ready. Cross-trained to drive, load, and fire. Deployed to Iraq.',
+            'Led a two-person team operating and maintaining a multi-million-dollar M1A2 Abrams tank, including a combat deployment to Iraq.',
         highlights: [
-            'Highest score in my platoon in both tank gunnery and rifle qualification.',
-            'Battalion radio operator for the S3 (operations) section during the Iraq deployment.',
-            "Built training programs for the platoon, led the platoon's morning physical training, and ran barracks inspections.",
-            'Company armorer after completing the Army armorer course.',
-            'Awarded the Army Commendation Medal and the Iraq Campaign Medal with campaign star.',
+            'Top performer in my platoon, with the highest scores in both tank gunnery and rifle qualification.',
+            'Created training programs shared across the platoon and led daily physical training.',
         ],
     },
 ];

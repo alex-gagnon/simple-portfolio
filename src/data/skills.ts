@@ -1,7 +1,7 @@
 export const SKILLS: Record<string, string[]> = {
     Languages: ['Python', 'TypeScript', 'JavaScript', 'C#', 'SQL', 'Bash'],
     'Testing & Automation': ['pytest', 'Selenium', 'Playwright', 'Locust', 'JMeter', 'Jest', 'API testing'],
-    Infrastructure: ['Jenkins', 'Docker', 'Azure', 'GitHub Actions', 'Grafana', 'MongoDB'],
+    Infrastructure: ['Jenkins', 'Docker', 'Azure', 'GitHub Actions', 'Grafana', 'MongoDB', 'Supabase'],
     'AI & Developer Tooling': [
         'Anthropic API',
         'Claude Code',
@@ -10,9 +10,19 @@ export const SKILLS: Record<string, string[]> = {
         'Skills & Hooks',
         'Plugin Marketplaces',
         'RAG',
+        'pgvector',
         'Human-in-the-loop Workflows',
         'Cursor AI',
     ],
-    'Web Design & Development': ['WordPress', 'Elementor', 'Shopify', 'React', 'MUI', 'Responsive Design'],
+    'Web Design & Development': [
+        'WordPress',
+        'Elementor',
+        'Shopify',
+        'React',
+        'Next.js',
+        'FastAPI',
+        'MUI',
+        'Responsive Design',
+    ],
     Leadership: ['Team management', 'Hiring', 'Mentoring', 'Agile/Scrum'],
 };

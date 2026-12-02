@@ -24,6 +24,13 @@ export const theme = createTheme({
         MuiButtonBase: {
             defaultProps: { LinkComponent: LinkBehavior },
         },
+        // Sentence case everywhere: MUI's default all-caps buttons read loud next to the rest of the type.
+        MuiButton: {
+            styleOverrides: { root: { textTransform: 'none' } },
+        },
+        MuiToggleButton: {
+            styleOverrides: { root: { textTransform: 'none' } },
+        },
         MuiLink: {
             defaultProps: { component: LinkBehavior },
             styleOverrides: {

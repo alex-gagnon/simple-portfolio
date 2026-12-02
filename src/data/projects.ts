@@ -16,19 +16,29 @@ export interface Project {
 }
 
 export interface FeaturedProjectData {
+    /** Prefix for element ids; the title heading gets `${id}-title`. Must be unique on the page. */
+    id: string;
+    /** Small label above the title. */
+    chip: string;
     title: string;
     tagline: string;
     problem: string;
     howItWorks: { label: string; text: string }[];
     results: { stat: string; label: string }[];
+    /** Optional numbered walkthrough shown in the proof column, for projects without a screenshot. */
+    flow?: { title: string; steps: string[] };
     next?: string;
     stack: string;
-    demo: string;
+    /** Live app URL; omit when there isn't a public one (no link button is shown). */
+    demo?: string;
     linkLabel?: string;
     image?: string;
 }
 
 export const FEATURED_PROJECT: FeaturedProjectData = {
+    // Kept as "featured-project" so existing selectors (#featured-project-title) keep working.
+    id: 'featured-project',
+    chip: 'Featured project',
     title: 'Pilot Regs',
     tagline: 'Plain-language answers to FAA regulation questions, with citations to the exact FAR section.',
     problem:
@@ -55,11 +65,57 @@ export const FEATURED_PROJECT: FeaturedProjectData = {
         { stat: '20 min → 30 sec', label: 'to find a regulation answer' },
         { stat: 'Live', label: 'in early access, with Parts 61 and 91 free to try' },
     ],
-    next: 'An evaluation set of real pilot questions with known correct FAR citations, scored on every change to retrieval or prompts, so improvements are measured instead of eyeballed.',
+    next: 'Growing the evals I use for sanity checks into a larger set of real pilot questions with known correct FAR citations, so changes to retrieval or prompts can be measured instead of eyeballed.',
     stack: 'Next.js · TypeScript · FastAPI · Claude API · pgvector · Supabase · Docker · Playwright',
     demo: 'https://pilotregs.com',
     image: '/screenshots/pilot-regs.webp',
 };
+
+export const QE_MARKETPLACE: FeaturedProjectData = {
+    id: 'qe-marketplace',
+    chip: 'Built at work',
+    title: 'QE Marketplace',
+    tagline:
+        'An internal AI plugin marketplace I built at Vestmark that packages skills, hooks, and agents so anyone can automate their workflow.',
+    problem:
+        'Writing a single test case by hand took about 45 minutes. AI agents could take on much of that work, but I wanted tooling that everyone on the team could use, regardless of technical ability.',
+    howItWorks: [
+        {
+            label: 'Plugins',
+            text: 'About 18 plugins and 6+ MCP servers package skills, hooks, and agents in one marketplace, so engineers can pick up the workflow they need.',
+        },
+        {
+            label: 'Connectors',
+            text: "The agents connect to the team's issue-tracking, test-management, and documentation tools.",
+        },
+        {
+            label: 'Test authoring',
+            text: 'Agents draft structured manual test steps, then turn them into automated tests.',
+        },
+        {
+            label: 'Human review',
+            text: 'A person reviews the output at each stage before it moves on.',
+        },
+    ],
+    results: [
+        { stat: '~45 → ~15 min', label: 'to write a test case' },
+        { stat: '30+', label: 'engineers using it' },
+    ],
+    flow: {
+        title: 'From ticket to automated test',
+        steps: [
+            "Agent pulls context from the team's tools",
+            'Agent drafts structured manual test steps',
+            'A person reviews the steps',
+            'Agent turns them into an automated test',
+            'A person reviews the test',
+        ],
+    },
+    stack: 'MCP · Skills · Hooks · Agents · Human-in-the-loop',
+};
+
+/** Case studies shown above the project cards, in page order. */
+export const FEATURED_PROJECTS: FeaturedProjectData[] = [FEATURED_PROJECT, QE_MARKETPLACE];
 
 export const PROJECTS: Project[] = [
     {
@@ -77,13 +133,5 @@ export const PROJECTS: Project[] = [
         demo: '',
         github: 'https://github.com/alex-gagnon/weather-mcp',
         stack: 'Python · MCP · Anthropic API',
-    },
-    {
-        title: 'This Portfolio',
-        description:
-            'Built with React, TypeScript, and Material-UI. Deployed to a custom domain via GitHub Actions CI/CD.',
-        demo: 'https://alex-gagnon.com',
-        github: 'https://github.com/alex-gagnon/simple-portfolio',
-        stack: 'React · TypeScript · Material-UI · Vite · Vitest · Playwright · GitHub Actions',
     },
 ];

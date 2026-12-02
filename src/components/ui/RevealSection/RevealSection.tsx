@@ -13,10 +13,12 @@ interface RevealSectionProps {
 export const RevealSection = ({ children, delay = 0, sx, component }: RevealSectionProps) => {
     const { ref, visible } = useScrollReveal();
 
+    // `data-reveal` lets index.html's <noscript> style show the content when JavaScript is off.
     return (
         <Box
             ref={ref}
             component={component ?? 'div'}
+            data-reveal=""
             sx={{
                 opacity: visible ? 1 : 0,
                 transform: visible ? 'translateY(0)' : 'translateY(28px)',

@@ -18,7 +18,7 @@
             property="og:description"
             content="Alex Gagnon builds the software other engineers depend on: test platforms, CI tooling, and AI agents that turn hours of manual work into minutes. Engineering manager at Vestmark."
         />
-        <meta property="og:image" content="https://alex-gagnon.com/og-image.png" />
+        <meta property="og:image" content="https://alex-gagnon.com/og-image.jpg" />
         <meta property="og:image:alt" content="Alex Gagnon: developer tooling, test platforms, and AI agents" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -30,13 +30,7 @@
             name="twitter:description"
             content="Alex Gagnon builds the software other engineers depend on: test platforms, CI tooling, and AI agents that turn hours of manual work into minutes. Engineering manager at Vestmark."
         />
-        <meta name="twitter:image" content="https://alex-gagnon.com/og-image.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500&display=swap"
-        />
+        <meta name="twitter:image" content="https://alex-gagnon.com/og-image.jpg" />
 
         <!-- Start Single Page Apps for GitHub Pages -->
         <script type="text/javascript">
@@ -74,6 +68,34 @@
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
     -->
         <link rel="manifest" href="/manifest.json" />
+        <!-- Laptops and up on the home page: the hero photo is the largest thing above the fold, so start it
+             before the JS loads. Added by script so /web-design and /contact (built from this file) don't fetch it.
+             Must match the <source> in Hero.tsx (srcset, sizes, media). Phones show a small avatar instead. -->
+        <script type="text/javascript">
+            (function () {
+                var path = window.location.pathname.replace(/\/+$/, '');
+                if (path !== '' && !/^\/(about|projects|experience)$/.test(path)) return;
+                var link = document.createElement('link');
+                link.rel = 'preload';
+                link.as = 'image';
+                link.type = 'image/webp';
+                link.media = '(min-width: 1200px)';
+                link.setAttribute('imagesrcset', '/alex-gagnon-wide-800.webp 800w, /alex-gagnon-wide-1600.webp 1600w');
+                link.setAttribute('imagesizes', '(min-width: 1440px) 572px, 42vw');
+                link.setAttribute('fetchpriority', 'high');
+                document.head.appendChild(link);
+            })();
+        </script>
+        <!-- Pages are prerendered at build time; sections that fade in on scroll start hidden until the
+             JavaScript runs, so without it show them straight away. -->
+        <noscript>
+            <style>
+                [data-reveal] {
+                    opacity: 1 !important;
+                    transform: none !important;
+                }
+            </style>
+        </noscript>
         <!--
       Notice the use of absolute paths in the tags above.
       They will be served from the public folder during the build.

@@ -37,4 +37,18 @@ describe('SkillsGrid', () => {
                 expect(screen.getByText(item)).toBeInTheDocument();
             });
     });
+
+    test('lists the Pilot Regs stack in sensible groups', () => {
+        render(
+            <MockTheme>
+                <SkillsGrid />
+            </MockTheme>,
+        );
+        ['FastAPI', 'Next.js', 'pgvector', 'Supabase'].forEach((item) => {
+            expect(screen.getByText(item)).toBeInTheDocument();
+        });
+        expect(SKILLS['Web Design & Development']).toEqual(expect.arrayContaining(['Next.js', 'FastAPI']));
+        expect(SKILLS['AI & Developer Tooling']).toContain('pgvector');
+        expect(SKILLS.Infrastructure).toContain('Supabase');
+    });
 });

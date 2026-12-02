@@ -19,6 +19,13 @@ describe('ContactForm', () => {
         expect(screen.getByRole('button', { name: /send message/i })).toBeInTheDocument();
     });
 
+    it('lets browsers autofill name and email, and makes "Send message" a filled primary button', () => {
+        renderForm();
+        expect(screen.getByLabelText(/name/i)).toHaveAttribute('autocomplete', 'name');
+        expect(screen.getByLabelText(/email/i)).toHaveAttribute('autocomplete', 'email');
+        expect(screen.getByRole('button', { name: /send message/i })).toHaveClass('MuiButton-contained');
+    });
+
     it('updates field values on change', () => {
         renderForm();
         const nameInput = screen.getByLabelText(/name/i);
@@ -36,6 +43,9 @@ describe('ContactForm', () => {
         fireEvent.submit(screen.getByRole('button', { name: /send message/i }).closest('form')!);
 
         await waitFor(() => expect(screen.getByText(/message sent/i)).toBeInTheDocument());
+        const thanks = screen.getByText(/thanks for reaching out/i);
+        expect(thanks).toHaveTextContent("Thanks for reaching out. I'll get back to you soon.");
+        expect(thanks.textContent).not.toMatch(/\u2014/); // no em dashes in copy
     });
 
     it('shows error message on failed submission', async () => {
@@ -50,6 +60,9 @@ describe('ContactForm', () => {
         fireEvent.submit(screen.getByRole('button', { name: /send message/i }).closest('form')!);
 
         await waitFor(() => expect(screen.getByText(/something went wrong/i)).toBeInTheDocument());
+        const alert = screen.getByRole('alert');
+        expect(alert).toHaveTextContent('Something went wrong. Try emailing admin@alex-gagnon.com directly.');
+        expect(alert.textContent).not.toMatch(/\u2014/); // no em dashes in copy
         expect(consoleError).toHaveBeenCalledWith('ContactForm submission error:', expect.any(Error));
         consoleError.mockRestore();
     });

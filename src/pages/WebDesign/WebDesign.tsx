@@ -12,7 +12,7 @@ export const WebDesign = () => {
     useDocumentTitle(PAGE_TITLE);
 
     return (
-        <Box color="text.primary" sx={{ display: 'flex', flexDirection: 'column', pb: 10 }}>
+        <Box color="text.primary" sx={{ display: 'flex', flexDirection: 'column' }}>
             {/* Intro */}
             <Box sx={{ pt: { xs: 10, md: 14 }, pb: { xs: 6, md: 8 }, maxWidth: 860 }}>
                 <Typography
