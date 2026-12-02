@@ -1,15 +1,61 @@
-html, body {
-  margin: 0;
-  overflow-x: hidden;
-  background-color: #060c14;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* clip, not hidden: overflow-x: hidden on both html and body turns body into its own scroll container,
+   so the sticky header scrolled away with the page. clip trims sideways overflow without that. */
+html,
+body {
+    margin: 0;
+    overflow-x: clip;
+    background-color: #060c14;
+    font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
+        'Droid Sans', 'Helvetica Neue', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* The header stays stuck to the top, so anything scrolled to (nav links, #hash links, focused fields)
+   stops below it instead of underneath it. Header height: 84px on phones, 96px from md up. */
+html {
+    scroll-padding-top: 100px;
+}
+
+/* #experience sits inside its panel with no padding of its own, while #about, #projects, #work, ...
+   are the panels. Add the panel's top padding (panelSx in src/styles/shared.ts) so every section's
+   heading lands the same distance below the header. */
+#experience {
+    scroll-margin-top: 20px;
+}
+
+@media (min-width: 600px) {
+    #experience {
+        scroll-margin-top: 32px;
+    }
+}
+
+@media (min-width: 900px) {
+    html {
+        scroll-padding-top: 112px;
+    }
+    #experience {
+        scroll-margin-top: 40px;
+    }
+}
+
+@media (min-width: 1200px) {
+    #experience {
+        scroll-margin-top: 48px;
+    }
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+/* Visible keyboard focus. MUI removes the browser outline on ButtonBase,
+   so target its focus-visible class too. Text inputs keep their own
+   teal focus border instead of a second ring. <main> only takes focus from
+   the skip link, so it doesn't get a ring around the whole page. */
+:focus-visible:not(input):not(textarea):not(main),
+.Mui-focusVisible {
+    outline: 2px solid #f0c050 !important;
+    outline-offset: 2px;
 }

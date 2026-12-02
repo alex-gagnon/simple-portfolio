@@ -1,5 +1,6 @@
 import React from 'react';
-import { Box, SxProps, Theme } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material';
+import { Box } from '@mui/material';
 import { useScrollReveal } from '../../../hooks/useScrollReveal';
 
 interface RevealSectionProps {
@@ -9,23 +10,27 @@ interface RevealSectionProps {
     component?: React.ElementType;
 }
 
+/**
+ * Content that fades and slides in when it scrolls into view. It renders visible (prerendered HTML,
+ * no JavaScript, reduced motion, already on screen); see useScrollReveal for when it animates.
+ */
 export const RevealSection = ({ children, delay = 0, sx, component }: RevealSectionProps) => {
-    const { ref, visible } = useScrollReveal();
+    const ref = useScrollReveal();
 
     return (
         <Box
             ref={ref}
-            component={component}
-            sx={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? 'translateY(0)' : 'translateY(28px)',
-                transition: `opacity 0.65s ease ${delay}ms, transform 0.65s ease ${delay}ms`,
-                '@media (prefers-reduced-motion: reduce)': {
-                    transform: 'none !important',
-                    transition: `opacity 0.4s ease ${delay}ms`,
+            component={component ?? 'div'}
+            data-reveal=""
+            sx={[
+                {
+                    '&[data-reveal="hidden"]': { opacity: 0, transform: 'translateY(28px)' },
+                    '&[data-reveal="in"]': {
+                        transition: `opacity 0.65s ease ${delay}ms, transform 0.65s ease ${delay}ms`,
+                    },
                 },
-                ...sx,
-            }}
+                ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+            ]}
         >
             {children}
         </Box>

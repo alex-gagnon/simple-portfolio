@@ -1,8 +1,13 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { mist } from '../../../styles/tokens';
 
-interface Props { children: React.ReactNode }
-interface State { hasError: boolean }
+interface Props {
+    children: React.ReactNode;
+}
+interface State {
+    hasError: boolean;
+}
 
 export class ErrorBoundary extends React.Component<Props, State> {
     state: State = { hasError: false };
@@ -19,9 +24,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         if (this.state.hasError) {
             return (
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
-                    <Typography sx={{ color: 'rgba(200,218,235,0.65)' }}>
-                        Something went wrong. Please refresh the page.
-                    </Typography>
+                    <Typography sx={{ color: mist(0.65) }}>Something went wrong. Please refresh the page.</Typography>
                 </Box>
             );
         }

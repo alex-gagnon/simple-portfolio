@@ -4,11 +4,12 @@ import { Footer } from './Footer';
 import { MockTheme } from '../../../MockTheme';
 import { NAV_LINKS } from '../../../constants/nav';
 
-const renderFooter = () => render(
-    <MockTheme>
-        <Footer />
-    </MockTheme>
-);
+const renderFooter = () =>
+    render(
+        <MockTheme>
+            <Footer />
+        </MockTheme>,
+    );
 
 describe('Footer', () => {
     it('renders all nav links', () => {

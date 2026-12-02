@@ -5,12 +5,20 @@ import { MockTheme } from '../../../MockTheme';
 
 describe('SectionHeading', () => {
     test('renders children as a heading', () => {
-        render(<MockTheme><SectionHeading>Skills</SectionHeading></MockTheme>);
+        render(
+            <MockTheme>
+                <SectionHeading>Skills</SectionHeading>
+            </MockTheme>,
+        );
         expect(screen.getByRole('heading', { name: 'Skills' })).toBeInTheDocument();
     });
 
     test('renders arbitrary text content', () => {
-        render(<MockTheme><SectionHeading>Experience</SectionHeading></MockTheme>);
+        render(
+            <MockTheme>
+                <SectionHeading>Experience</SectionHeading>
+            </MockTheme>,
+        );
         expect(screen.getByText('Experience')).toBeInTheDocument();
     });
 });

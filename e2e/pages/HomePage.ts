@@ -1,68 +1,46 @@
-import { expect, type Locator, type Page } from '@playwright/test';
-import { ContactForm } from '../components/ContactForm';
+import { type Locator, type Page } from '@playwright/test';
+import { SiteNav, type NavLabel } from './SiteNav';
 
-type NavLabel = 'About' | 'Experience' | 'Projects' | 'Contact';
+export type { NavLabel };
 
-export class HomePage {
-    readonly page: Page;
+export class HomePage extends SiteNav {
     readonly heroHeading: Locator;
-    readonly menu: Locator;
-    readonly toggleHoverTheme: Locator;
-    readonly contactLink: Locator;
-    readonly floatingNav: Locator;
-
-    // Scoping this to the MUI menu panel means mobileNavLink() won't
-    // accidentally match the (CSS-hidden) desktop links in the same DOM.
-    readonly mobileMenuPanel: Locator;
-
-    readonly contactForm: ContactForm;
+    readonly heroWorkButton: Locator;
+    readonly heroContactButton: Locator;
+    readonly heroWebDesignLink: Locator;
+    readonly aboutSection: Locator;
+    readonly projectsSection: Locator;
+    readonly featuredProject: Locator;
+    readonly webDesignSection: Locator;
+    readonly webDesignPageButton: Locator;
+    readonly webDesignThumbnails: Locator;
+    readonly skillsHeading: Locator;
+    readonly contactCta: Locator;
+    readonly contactCtaButton: Locator;
 
     constructor(page: Page) {
-        this.page = page;
+        super(page);
         this.heroHeading = page.locator('h1');
-        this.menu = page.getByRole('button', { name: 'menu' });
-        this.toggleHoverTheme = page.getByTestId('toggleHoverTheme');
-        this.contactLink = page.getByRole('link', { name: 'Email Address' });
-        this.floatingNav = page.getByLabel('Scroll to top');
-        this.mobileMenuPanel = page.locator('[id="menu-appbar"]');
-        this.contactForm = new ContactForm(page.locator('form'));
+        this.heroWorkButton = page.getByRole('link', { name: 'See my work' });
+        this.heroContactButton = page.getByRole('main').getByRole('link', { name: 'Get in touch' }).first();
+        this.heroWebDesignLink = page.getByRole('link', { name: 'See my web design work →' });
+        this.aboutSection = page.locator('#about');
+        this.projectsSection = page.locator('#projects');
+        this.featuredProject = this.projectsSection.getByRole('heading', { name: 'Pilot Regs' });
+        this.webDesignSection = page.locator('#web-design');
+        this.webDesignPageButton = this.webDesignSection.getByRole('link', {
+            name: 'Services and how to work with me →',
+        });
+        // Teaser: one link wrapping a thumbnail per client site, pointing at /web-design#work
+        this.webDesignThumbnails = this.webDesignSection.getByRole('link', { name: 'See client websites' });
+        // Skills is a compact strip inside #about, not its own section
+        this.skillsHeading = this.aboutSection.getByRole('heading', { name: 'Skills & Tools' });
+        this.contactCta = page.getByRole('region', { name: "Let's talk" });
+        this.contactCtaButton = this.contactCta.getByRole('link', { name: 'Get in touch' });
     }
 
     async goto() {
         await this.page.goto('/');
-    }
-
-    // Returns a locator — callers can .click(), .toBeVisible(), .hover(), etc.
-    navLink(name: NavLabel): Locator {
-        return this.page.getByRole('link', { name });
-    }
-
-    // Same, but scoped inside the mobile menu panel.
-    mobileNavLink(name: NavLabel): Locator {
-        return this.mobileMenuPanel.getByRole('link', { name });
-    }
-
-    async clickNavLink(name: NavLabel) {
-        return this.navLink(name).click();
-    }
-
-    async clickMobileNavLink(name: NavLabel) {
-        return this.mobileNavLink(name).click();
-    }
-
-    async clickMenu() {
-        await this.menu.click();
-    }
-
-    async clickHoverToggle() {
-        await this.toggleHoverTheme.click();
-    }
-
-    async clickContactLink() {
-        await this.contactLink.click();
-    }
-
-    async clickFloatingNav() {
-        await this.floatingNav.click();
+        await this.waitForApp();
     }
 }
