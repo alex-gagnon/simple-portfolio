@@ -48,8 +48,17 @@ test.describe('Sticky header', () => {
         await expect(homePage.header).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
         if (!isMobile) {
-            await homePage.projectsSection.evaluate((el) => el.scrollIntoView());
-            await expect(homePage.navLink('Projects')).toHaveCSS('font-weight', '700');
+            // The active link follows an IntersectionObserver, whose callbacks WebKit can deliver late
+            // under parallel load, so re-scroll on each poll instead of relying on a single scroll.
+            await expect
+                .poll(
+                    async () => {
+                        await homePage.projectsSection.evaluate((el) => el.scrollIntoView());
+                        return homePage.navLink('Projects').evaluate((el) => getComputedStyle(el).fontWeight);
+                    },
+                    { timeout: 15_000 },
+                )
+                .toBe('700');
         }
     });
 
@@ -64,7 +73,8 @@ test.describe('Sticky header', () => {
         // Scrolls the way useRouteScroll does (scrollIntoView on the section id) once the page has settled,
         // so this checks the scroll margins in src/index.css rather than load timing.
         const page = homePage.page;
-        await page.waitForLoadState('networkidle');
+        // Fonts change line heights, so wait for them (networkidle can stall in WebKit under load).
+        await page.evaluate(() => document.fonts.ready);
         const gaps: number[] = [];
         for (const id of ['about', 'projects', 'experience']) {
             const gap = () =>

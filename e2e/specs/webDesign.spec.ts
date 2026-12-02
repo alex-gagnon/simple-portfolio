@@ -5,7 +5,8 @@ import { WEB_DESIGN_SITES } from '../../src/data/webDesign';
 test.describe('Web Design Page', () => {
     test('direct load renders the page', async ({ webDesignPage }) => {
         const response = await webDesignPage.page.goto('/web-design');
-        expect(response?.status()).toBe(200);
+        // The fixture already loaded this page, so a browser may revalidate from cache (Firefox answers 304).
+        expect([200, 304]).toContain(response?.status());
         await expect(webDesignPage.heading).toContainText('Websites for small businesses');
         await expect(webDesignPage.page).toHaveTitle('Website Design for Small Businesses | Alex Gagnon');
         await expect(webDesignPage.workSection.getByRole('link', { name: /^Visit .+'s site/ })).toHaveCount(
