@@ -22,7 +22,13 @@ const subscribe = (listener: () => void) => {
 };
 /** Used when localStorage is unavailable (e.g. blocked), so the toggle still works for this visit. */
 let inMemory = true;
-const readHoverEnabled = () => {
+/**
+ * The last value read from localStorage. React reads the snapshot several times per render and the first
+ * localStorage access can be slow, so it is read once and then only when it may have changed
+ * (a toggle here, or a `storage` event from another tab).
+ */
+let cached: boolean | undefined;
+const readStoredHoverEnabled = () => {
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
         return stored === null ? inMemory : stored === 'true';
@@ -30,6 +36,14 @@ const readHoverEnabled = () => {
         return inMemory;
     }
 };
+const readHoverEnabled = () => (cached ??= readStoredHoverEnabled());
+if (typeof window !== 'undefined') {
+    window.addEventListener('storage', (event) => {
+        if (event.key !== STORAGE_KEY && event.key !== null) return;
+        cached = undefined;
+        listeners.forEach((listener) => listener());
+    });
+}
 // The prerendered page can't know the visitor's choice, so it renders the default (on); when hydrating,
 // React starts from this value and then switches to the saved one, without a hydration mismatch.
 const serverHoverEnabled = () => true;
@@ -42,6 +56,7 @@ export const MotionProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         try {
             localStorage.setItem(STORAGE_KEY, String(inMemory));
         } catch {}
+        cached = inMemory;
         listeners.forEach((listener) => listener());
     }, []);
 

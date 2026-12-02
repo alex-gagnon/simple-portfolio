@@ -64,7 +64,7 @@ describe('<Card />', () => {
                 <Card {...testCardWithButtons} />
             </MockTheme>,
         );
-        const text = screen.getByText('Demo');
+        const text = screen.getByRole('link', { name: 'Demo (opens in a new tab)' });
         expect(text).toBeInTheDocument();
     });
 
@@ -74,7 +74,7 @@ describe('<Card />', () => {
                 <Card {...testCardNoButtons} />
             </MockTheme>,
         );
-        const buttons = screen.queryAllByText('Demo');
+        const buttons = screen.queryAllByRole('link', { name: /demo/i });
         expect(buttons).toHaveLength(0);
     });
 
@@ -84,7 +84,7 @@ describe('<Card />', () => {
                 <Card {...testCardWithButtons} />
             </MockTheme>,
         );
-        const text = screen.getByText('GitHub');
+        const text = screen.getByRole('link', { name: 'GitHub (opens in a new tab)' });
         expect(text).toBeInTheDocument();
     });
 
@@ -94,7 +94,7 @@ describe('<Card />', () => {
                 <Card {...testCardNoButtons} />
             </MockTheme>,
         );
-        const buttons = screen.queryAllByText('Github');
+        const buttons = screen.queryAllByRole('link', { name: /github/i });
         expect(buttons).toHaveLength(0);
     });
 
@@ -134,8 +134,8 @@ describe('<Card />', () => {
                 <Card {...testCardCustomLabel} />
             </MockTheme>,
         );
-        expect(screen.getByText('Visit Site')).toBeInTheDocument();
-        expect(screen.queryAllByText('Demo')).toHaveLength(0);
+        expect(screen.getByRole('link', { name: 'Visit Site (opens in a new tab)' })).toBeInTheDocument();
+        expect(screen.queryAllByRole('link', { name: /demo/i })).toHaveLength(0);
     });
 
     test('renders a screenshot when image is provided', () => {
@@ -147,7 +147,7 @@ describe('<Card />', () => {
         const img = screen.getByAltText(`Screenshot of ${testCardCustomLabel.title}`);
         expect(img).toHaveAttribute('src', '/screenshots/test.webp');
         // the screenshot link is a mouse convenience only; the button stays the single accessible link
-        expect(screen.getAllByRole('link', { name: 'Visit Site' })).toHaveLength(1);
+        expect(screen.getAllByRole('link', { name: 'Visit Site (opens in a new tab)' })).toHaveLength(1);
     });
 
     test('does not render a screenshot when image is not provided', () => {
@@ -165,9 +165,22 @@ describe('<Card />', () => {
                 <Card {...testCardCustomLabel} />
             </MockTheme>,
         );
-        const link = screen.getByRole('link', { name: 'Visit Site' });
+        const link = screen.getByRole('link', { name: 'Visit Site (opens in a new tab)' });
         expect(link).toHaveAttribute('href', testCardCustomLabel.demo);
         expect(link).toHaveAttribute('target', '_blank');
         expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+
+    test('outbound buttons show an external-link icon and say they open a new tab', () => {
+        render(
+            <MockTheme>
+                <Card {...testCardWithButtons} />
+            </MockTheme>,
+        );
+        for (const name of ['Demo', 'GitHub']) {
+            const link = screen.getByRole('link', { name: `${name} (opens in a new tab)` });
+            expect(link).toHaveAttribute('target', '_blank');
+            expect(link.querySelector('[data-testid="OpenInNewIcon"]')).toHaveAttribute('aria-hidden', 'true');
+        }
     });
 });

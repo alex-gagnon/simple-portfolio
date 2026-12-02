@@ -28,16 +28,23 @@ test.describe('Contact Page', () => {
             'aria-pressed',
             'false',
         );
-        await expect(contactPage.contactForm.messageField).toHaveAttribute('placeholder', /What does your business do/);
+        // The prompt sits under the field as helper text, visible before the field is focused.
+        await expect(contactPage.contactForm.messageField).toHaveAccessibleDescription(
+            'What does your business do, and what should the site help with?',
+        );
+        await expect(
+            contactPage.page.getByText('What does your business do, and what should the site help with?'),
+        ).toBeVisible();
     });
 
     test('intro speaks to small-business owners only when ?topic=website', async ({ contactPage }) => {
         const intro = contactPage.page.getByTestId('contact-intro');
         await contactPage.goto();
         await expect(intro).toHaveText(/^Whether it's a role on your team/);
+        await expect(intro).not.toContainText('business day');
         await contactPage.goto('?topic=website');
         await expect(intro).toHaveText(/^Running a small business and need a website/);
-        await expect(intro).toContainText("I'll get back to you personally.");
+        await expect(intro).toContainText("I'll reply personally within one business day.");
     });
 
     test('topic toggle is exclusive', async ({ contactPage }) => {

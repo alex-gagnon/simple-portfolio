@@ -14,6 +14,8 @@ export class ContactForm {
     readonly messageField: Locator;
     readonly submitButton: Locator;
     readonly successMessage: Locator;
+    /** The confirmation that replaces the form: a status region, focused when it appears. */
+    readonly successStatus: Locator;
     readonly errorMessage: Locator;
     readonly topicGroup: Locator;
 
@@ -26,6 +28,7 @@ export class ContactForm {
         this.messageField = container.getByLabel('Message');
         this.submitButton = container.getByRole('button', { name: 'Send message' });
         this.successMessage = root.getByText('Message sent!');
+        this.successStatus = root.getByRole('status');
         this.errorMessage = container.getByRole('alert');
         this.topicGroup = container.getByRole('group', { name: "What's this about?" });
     }

@@ -8,17 +8,23 @@ import '@fontsource/playfair-display/latin-700.css';
 import './index.css';
 import { AppRoutes, normalizePath, preloadRoute } from './App';
 import { createEmotionCache } from './emotionCache';
+import { markShellHydrated, whenHydrated } from './components/ui/HydrationIsland/HydrationIsland';
 
 const container = document.getElementById('root') as HTMLElement;
 
 /**
- * Marks <html data-app-ready> once React has hydrated (or rendered) the page and its handlers are attached.
+ * Marks <html data-app-ready> once React has hydrated (or rendered) the whole page and its handlers are attached.
  * The prerendered page looks ready before that; e2e tests wait for this before typing or clicking.
- * A parent's effect runs after its children's, so this fires after the whole page.
+ * A parent's effect runs after its children's, so this runs after the shell (everything outside a
+ * HydrationIsland); the islands hydrate afterwards, in their own tasks, and `whenHydrated` waits for them.
  */
 const AppReady = ({ children }: { children: React.ReactNode }) => {
     useEffect(() => {
-        document.documentElement.dataset.appReady = 'true';
+        const unsubscribe = whenHydrated(() => {
+            document.documentElement.dataset.appReady = 'true';
+        });
+        markShellHydrated();
+        return unsubscribe;
     }, []);
     return children;
 };

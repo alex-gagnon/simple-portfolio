@@ -35,21 +35,54 @@ test.describe('Email Form - Network Mocking', () => {
 });
 
 test.describe('Email Form - Client-side', () => {
-    test('shows validation error for empty form', async ({ contactPage }) => {
-        await contactPage.contactForm.submit();
-        await expect(contactPage.contactForm.errorMessage).toHaveText('Name is required.');
+    test('shows every field error at once and focuses the first invalid field', async ({ contactPage }) => {
+        const form = contactPage.contactForm;
+        await form.submit();
+        await expect(form.nameField).toHaveAttribute('aria-invalid', 'true');
+        await expect(form.emailField).toHaveAttribute('aria-invalid', 'true');
+        await expect(form.messageField).toHaveAttribute('aria-invalid', 'true');
+        await expect(form.nameField).toHaveAccessibleDescription('Name is required.');
+        await expect(form.emailField).toHaveAccessibleDescription('A valid email address is required.');
+        await expect(form.messageField).toHaveAccessibleDescription('Message is required.');
+        await expect(form.nameField).toBeFocused();
     });
 
-    test('shows error for invalid email', async ({ contactPage }) => {
+    test('shows error for invalid email and focuses it', async ({ contactPage }) => {
         await contactPage.contactForm.nameField.fill('testName');
         await contactPage.contactForm.emailField.fill('invalid email');
         await contactPage.contactForm.submit();
-        await expect(contactPage.contactForm.errorMessage).toHaveText('A valid email address is required.');
+        await expect(contactPage.contactForm.emailField).toHaveAccessibleDescription(
+            'A valid email address is required.',
+        );
+        await expect(contactPage.contactForm.emailField).toBeFocused();
+        await expect(contactPage.contactForm.nameField).toHaveAttribute('aria-invalid', 'false');
     });
 
-    test('shows error for empty message', async ({ contactPage }) => {
+    test('shows error for empty message and focuses it', async ({ contactPage }) => {
         await contactPage.contactForm.fill({ name: 'testName', email: 'a@b.com' });
         await contactPage.contactForm.submit();
-        await expect(contactPage.contactForm.errorMessage).toHaveText('Message is required.');
+        await expect(contactPage.contactForm.messageField).toHaveAccessibleDescription('Message is required.');
+        await expect(contactPage.contactForm.messageField).toBeFocused();
+    });
+});
+
+test.describe('Email Form - Success', () => {
+    test('announces success in a status region and moves focus to it', async ({ contactPage }) => {
+        await contactPage.page.route('**/submit-form.com/**', (route) => route.fulfill({ status: 200, body: '{}' }));
+        await contactPage.contactForm.fillAndSubmit({ name: 'testName', email: 'a@b.com', message: 'Hello there' });
+        await expect(contactPage.contactForm.successStatus).toContainText('Message sent!');
+        await expect(contactPage.contactForm.successStatus).toContainText(
+            "Thanks for reaching out. I'll get back to you soon.",
+        );
+        await expect(contactPage.page.getByRole('heading', { name: 'Message sent!' })).toBeFocused();
+    });
+
+    test('website inquiries are promised a reply within one business day', async ({ contactPage }) => {
+        await contactPage.page.route('**/submit-form.com/**', (route) => route.fulfill({ status: 200, body: '{}' }));
+        await contactPage.goto('?topic=website');
+        await contactPage.contactForm.fillAndSubmit({ name: 'testName', email: 'a@b.com', message: 'Hello there' });
+        await expect(contactPage.contactForm.successStatus).toContainText(
+            "Thanks for reaching out. I'll reply within one business day.",
+        );
     });
 });

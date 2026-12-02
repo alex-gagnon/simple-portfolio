@@ -4,6 +4,7 @@ import { theme } from './theme';
 import { Box, Container, CssBaseline, ThemeProvider } from '@mui/material';
 import { Outlet } from 'react-router';
 import { MotionProvider } from './context/MotionContext';
+import { HydrationIsland, useAfterHydration } from './components/ui/HydrationIsland/HydrationIsland';
 import { useRouteScroll } from './hooks/useRouteScroll';
 import { PAGE_MAX_WIDTH, pageGutterSx, skipLinkSx } from './styles/shared';
 
@@ -18,6 +19,13 @@ const skipToMain = (e: MouseEvent<HTMLAnchorElement>) => {
     main.scrollIntoView();
 };
 
+/**
+ * The hex grid is a blank canvas until its script draws it, so it isn't prerendered; setting it up
+ * (sizing, building the grid, the first draw) waits until the page has hydrated and the browser is idle.
+ * Its own component, so mounting it re-renders nothing else.
+ */
+const DeferredHexGrid = () => (useAfterHydration() ? <HexGrid /> : null);
+
 const Portfolio = () => {
     useRouteScroll();
     return (
@@ -29,9 +37,14 @@ const Portfolio = () => {
                         Skip to content
                     </Box>
                     <AuroraBackground />
-                    <HexGrid />
-                    <Header />
-                    <FloatingNav />
+                    <DeferredHexGrid />
+                    {/* Only the skip link, hero and page frame hydrate in the first task; the header (its menu
+                        mounts a portal, which costs a second render) hydrates right after, in its own island.
+                        A click on it before then hydrates it first and is then handled. */}
+                    <HydrationIsland>
+                        <Header />
+                        <FloatingNav />
+                    </HydrationIsland>
                     <Container
                         component="main"
                         id={MAIN_ID}
@@ -51,7 +64,9 @@ const Portfolio = () => {
                     >
                         <Outlet />
                     </Container>
-                    <Footer />
+                    <HydrationIsland>
+                        <Footer />
+                    </HydrationIsland>
                 </ThemeProvider>
             </MotionProvider>
         </ErrorBoundary>

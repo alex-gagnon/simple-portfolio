@@ -1,8 +1,9 @@
-import { type ComponentType, lazy, Suspense, useState } from 'react';
+import { type ComponentType, lazy, useState } from 'react';
 import { Route, Routes } from 'react-router';
 import { Home } from './pages/Home/Home';
 import Portfolio from './Portfolio';
 import { HOME_SECTION_IDS } from './constants/nav';
+import { HydrationIsland } from './components/ui/HydrationIsland/HydrationIsland';
 
 /**
  * A page that loads on demand, with a `preload()` that fetches its chunk ahead of time.
@@ -56,17 +57,17 @@ export const AppRoutes = () => (
             <Route
                 path="web-design"
                 element={
-                    <Suspense fallback={null}>
+                    <HydrationIsland>
                         <WebDesign />
-                    </Suspense>
+                    </HydrationIsland>
                 }
             />
             <Route
                 path="contact"
                 element={
-                    <Suspense fallback={null}>
+                    <HydrationIsland>
                         <Contact />
-                    </Suspense>
+                    </HydrationIsland>
                 }
             />
         </Route>

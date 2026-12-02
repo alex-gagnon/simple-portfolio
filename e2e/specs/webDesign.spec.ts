@@ -8,19 +8,66 @@ test.describe('Web Design Page', () => {
         expect(response?.status()).toBe(200);
         await expect(webDesignPage.heading).toContainText('Websites for small businesses');
         await expect(webDesignPage.page).toHaveTitle('Website Design for Small Businesses | Alex Gagnon');
-        await expect(webDesignPage.workSection.getByRole('link', { name: 'Visit Site' })).toHaveCount(
+        await expect(webDesignPage.workSection.getByRole('link', { name: /^Visit .+'s site/ })).toHaveCount(
             WEB_DESIGN_SITES.length,
         );
         await expect(webDesignPage.servicesSection.getByRole('heading', { name: 'What You Get' })).toBeVisible();
     });
 
-    test('each site card links out to its live site in a new tab', async ({ webDesignPage }) => {
-        const links = webDesignPage.workSection.getByRole('link', { name: 'Visit Site' });
-        await expect(links).toHaveCount(WEB_DESIGN_SITES.length);
+    test('each site card links out to its live site in a new tab, saying whose site it is', async ({
+        webDesignPage,
+    }) => {
+        const names = ["Visit Janet's site", "Visit Portside's site", "Visit Glitter Crypt's site"];
         for (const [i, site] of WEB_DESIGN_SITES.entries()) {
-            await expect(links.nth(i)).toHaveAttribute('href', site.demo);
-            await expect(links.nth(i)).toHaveAttribute('target', '_blank');
+            const link = webDesignPage.workSection.getByRole('link', {
+                name: `${names[i]} (opens in a new tab)`,
+                exact: true,
+            });
+            await expect(link).toHaveAttribute('href', site.demo);
+            await expect(link).toHaveAttribute('target', '_blank');
+            await expect(link).toBeVisible();
         }
+    });
+
+    test('card buttons line up with the card text', async ({ webDesignPage }) => {
+        const card = webDesignPage.workSection.locator('.MuiCard-root').first();
+        const textLeft = (await card.locator('.MuiCardContent-root').first().locator('p').boundingBox())!.x;
+        const buttonLeft = (await card.getByRole('link', { name: /^Visit / }).boundingBox())!.x;
+        expect(Math.abs(buttonLeft - textLeft)).toBeLessThanOrEqual(1);
+    });
+
+    test('introduces Alex, his commitments, and where a project can start, after Recent Work', async ({
+        webDesignPage,
+    }) => {
+        const page = webDesignPage.page;
+        const h2s = await page.getByRole('heading', { level: 2 }).allTextContents();
+        const work = h2s.indexOf('Recent Work');
+        expect(h2s.slice(work, work + 5)).toEqual([
+            'Recent Work',
+            "Who you'll be working with",
+            'What you can count on',
+            'Where are you starting from?',
+            'What You Get',
+        ]);
+
+        const who = page.locator('#working-with-me');
+        await expect(who.getByRole('img', { name: 'Alex Gagnon' })).toBeVisible();
+        await expect(who).toContainText("I'm Alex, and I live on the New Hampshire Seacoast.");
+
+        const commitments = page.locator('#commitments').getByRole('listitem');
+        await expect(commitments).toHaveCount(5);
+        await expect(page.locator('#commitments')).toContainText('Your domain and your site are yours.');
+        await expect(page.locator('#commitments')).toContainText('I reply within one business day');
+
+        const start = page.locator('#starting-points');
+        await expect(start.getByRole('listitem')).toHaveCount(4);
+        await expect(start).toContainText('Design work only');
+        await expect(start).toContainText('the first step is the same: a quick conversation');
+    });
+
+    test('"What You Get" says the domain and site stay the client\'s', async ({ webDesignPage }) => {
+        await expect(webDesignPage.servicesSection).toContainText('Your domain and your site stay yours.');
+        await expect(webDesignPage.servicesSection).not.toContainText('handled');
     });
 
     test('Web Design nav link is marked active on the page', async ({ webDesignPage, isMobile }) => {

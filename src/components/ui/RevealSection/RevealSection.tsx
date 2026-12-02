@@ -10,25 +10,27 @@ interface RevealSectionProps {
     component?: React.ElementType;
 }
 
+/**
+ * Content that fades and slides in when it scrolls into view. It renders visible (prerendered HTML,
+ * no JavaScript, reduced motion, already on screen); see useScrollReveal for when it animates.
+ */
 export const RevealSection = ({ children, delay = 0, sx, component }: RevealSectionProps) => {
-    const { ref, visible } = useScrollReveal();
+    const ref = useScrollReveal();
 
-    // `data-reveal` lets index.html's <noscript> style show the content when JavaScript is off.
     return (
         <Box
             ref={ref}
             component={component ?? 'div'}
             data-reveal=""
-            sx={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? 'translateY(0)' : 'translateY(28px)',
-                transition: `opacity 0.65s ease ${delay}ms, transform 0.65s ease ${delay}ms`,
-                '@media (prefers-reduced-motion: reduce)': {
-                    transform: 'none !important',
-                    transition: `opacity 0.4s ease ${delay}ms`,
+            sx={[
+                {
+                    '&[data-reveal="hidden"]': { opacity: 0, transform: 'translateY(28px)' },
+                    '&[data-reveal="in"]': {
+                        transition: `opacity 0.65s ease ${delay}ms, transform 0.65s ease ${delay}ms`,
+                    },
                 },
-                ...sx,
-            }}
+                ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+            ]}
         >
             {children}
         </Box>

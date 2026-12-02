@@ -46,7 +46,7 @@ describe('FeaturedProject', () => {
 
     it('links to the live app in a new tab', () => {
         renderFeatured();
-        const link = screen.getByRole('link', { name: 'Try it live' });
+        const link = screen.getByRole('link', { name: 'Try it live (opens in a new tab)' });
         expect(link).toHaveAttribute('href', FEATURED_PROJECT.demo);
         expect(link).toHaveAttribute('target', '_blank');
         expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -100,6 +100,8 @@ describe('Featured case studies', () => {
         );
 
         expect(scope.queryAllByRole('link')).toHaveLength(0);
+        // Pilot Regs has no Key decisions section
+        expect(FEATURED_PROJECT.decisions).toBeUndefined();
         expect(article.querySelector('a')).toBeNull();
         expect(scope.queryByRole('img')).toBeNull();
     });
@@ -113,8 +115,57 @@ describe('Featured case studies', () => {
     });
 });
 
+describe('QE Marketplace ownership and setup', () => {
+    it('ends with a Key decisions list', () => {
+        renderFeatured(QE_MARKETPLACE);
+        const article = screen.getByRole('article', { name: 'QE Marketplace' });
+        const headings = within(article)
+            .getAllByRole('heading', { level: 4 })
+            .map((h) => h.textContent);
+        expect(headings.at(-1)).toBe('Key decisions');
+        QE_MARKETPLACE.decisions!.forEach(({ label, text }) => {
+            expect(within(article).getByText(label)).toBeVisible();
+            expect(within(article).getByText(text)).toBeVisible();
+        });
+        expect(QE_MARKETPLACE.decisions!.length).toBeGreaterThanOrEqual(2);
+        expect(QE_MARKETPLACE.decisions!.length).toBeLessThanOrEqual(3);
+    });
+
+    it('says Alex built it first, his team now contributes, and how engineers get set up', () => {
+        const text = JSON.stringify(QE_MARKETPLACE);
+        expect(text).toMatch(/I built the marketplace from the ground up myself/);
+        expect(text).toMatch(/my team, and they now contribute to it/);
+        expect(text).toMatch(/start Claude and add the marketplace as a plugin/);
+        expect(text).toMatch(/already include it in their \.claude configuration/);
+    });
+
+    it('makes no claim about evals: quality is checked by human review', () => {
+        const text = JSON.stringify(QE_MARKETPLACE);
+        expect(text).not.toMatch(/\beval/i);
+        expect(text).toMatch(/A person reviews the output at each stage/);
+    });
+
+    it('keeps the ~45 to ~15 minute figure in its results, not repeated in the story', () => {
+        expect(QE_MARKETPLACE.results.map((r) => r.stat)).toContain('~45 → ~15 min');
+        expect(QE_MARKETPLACE.problem).not.toMatch(/45/);
+    });
+});
+
+describe('Pilot Regs answers', () => {
+    it('show the source regulation text and link to it on the FAA site', () => {
+        const answers = FEATURED_PROJECT.howItWorks.find((h) => h.label === 'Answers')!.text;
+        expect(answers).toContain('shows the actual regulation text alongside it');
+        expect(answers).toContain("links to that regulation on the FAA's site");
+    });
+});
+
 describe('Project cards', () => {
     it('no longer lists "This Portfolio"', () => {
         expect(PROJECTS.map((p) => p.title)).not.toContain('This Portfolio');
+    });
+
+    it('no longer lists the Weather MCP Server tutorial project', () => {
+        expect(PROJECTS.map((p) => p.title)).not.toContain('Weather MCP Server');
+        expect(JSON.stringify(PROJECTS)).not.toMatch(/weather/i);
     });
 });

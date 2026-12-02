@@ -4,6 +4,7 @@ import { Box, Button, Chip, Typography } from '@mui/material';
 import { useMotion } from '../../../context/MotionContext';
 import type { FeaturedProjectData } from '../../../data/projects';
 import { colors, fonts, mist, tealAlpha } from '../../../styles/tokens';
+import { visuallyHiddenSx } from '../../../styles/shared';
 
 const subheadSx = {
     color: colors.teal,
@@ -20,10 +21,16 @@ const bodySx = { color: 'rgba(232, 238, 244, 0.88)', lineHeight: 1.7 } as const;
 // Column ratios keep the story and proof columns about the same height. The page is capped at a max width,
 // so very wide screens use the lg ratio too.
 const FEATURED_COLUMNS = { xs: 'minmax(0, 1fr)', md: '7fr 5fr', lg: '1fr 1fr' } as const;
+// Without a screenshot the proof column is a stack of stats and steps that grows taller when narrow,
+// so it gets an equal share from md up.
+const FEATURED_COLUMNS_TEXT_ONLY = { xs: 'minmax(0, 1fr)', md: '1fr 1fr' } as const;
 // With a screenshot the proof column is tall, so it spans the header row too. Without one it's shorter,
 // so the header runs across both columns and the story and proof start level.
 const AREAS_WITH_IMAGE = { md: '"header proof" "story proof"' } as const;
 const AREAS_TEXT_ONLY = { md: '"header header" "story proof"' } as const;
+/** Key decisions, when there are any, run across both columns below them, so the two columns stay level. */
+const DECISIONS_ROW = ' "decisions decisions"';
+const withDecisionsRow = (areas: { md: string }) => ({ md: areas.md + DECISIONS_ROW });
 
 /** "What's next" callout at the end of the proof column. */
 const WhatsNext = ({ text, sx }: { text: string; sx?: Record<string, unknown> }) => (
@@ -46,9 +53,88 @@ const WhatsNext = ({ text, sx }: { text: string; sx?: Record<string, unknown> })
 );
 
 /** Small screens: the story and proof columns dissolve (display: contents) so their pieces can interleave. */
-const ORDER = { header: 0, problem: 1, image: 2, how: 3, results: 4, flow: 5, next: 6, stack: 7, link: 8 } as const;
+const ORDER = {
+    header: 0,
+    problem: 1,
+    image: 2,
+    how: 3,
+    decisions: 4,
+    results: 5,
+    flow: 6,
+    next: 7,
+    stack: 8,
+    link: 9,
+} as const;
 /** On small screens the grid's row gap spaces the pieces; from md up they sit in two columns and use margins. */
 const blockGap = { xs: 0, md: 3 } as const;
+
+/** A subheading over a bulleted list of "Label. Text" items (How it works). */
+const LabeledList = ({
+    title,
+    items,
+    order,
+}: {
+    title: string;
+    items: { label: string; text: string }[];
+    order: number;
+}) => (
+    <Box sx={{ order, mb: blockGap }}>
+        <Typography component="h4" sx={subheadSx}>
+            {title}
+        </Typography>
+        <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+            {items.map(({ label, text }) => (
+                <Typography key={label} component="li" variant="body2" sx={{ ...bodySx, mb: 1.25 }}>
+                    <Box component="strong" sx={{ color: colors.text, fontWeight: 600 }}>
+                        {label}.
+                    </Box>{' '}
+                    {text}
+                </Typography>
+            ))}
+        </Box>
+    </Box>
+);
+
+/** "Key decisions": a row of three short cards from md up, a plain stack on small screens. */
+const KeyDecisions = ({ items }: { items: { label: string; text: string }[] }) => (
+    <Box sx={{ gridArea: { md: 'decisions' }, order: ORDER.decisions, minWidth: 0 }}>
+        <Typography component="h4" sx={subheadSx}>
+            Key decisions
+        </Typography>
+        <Box
+            component="ul"
+            sx={{
+                listStyle: 'none',
+                m: 0,
+                p: 0,
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', md: `repeat(${items.length}, minmax(0, 1fr))` },
+                gap: 2,
+            }}
+        >
+            {items.map(({ label, text }) => (
+                <Box
+                    component="li"
+                    key={label}
+                    sx={{
+                        p: 2,
+                        borderRadius: 1.5,
+                        backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                        border: `1px solid ${mist(0.12)}`,
+                        borderLeft: `2px solid ${colors.gold}`,
+                    }}
+                >
+                    <Typography sx={{ color: colors.text, fontWeight: 600, fontSize: '0.95rem', mb: 0.75 }}>
+                        {label}
+                    </Typography>
+                    <Typography variant="body2" sx={bodySx}>
+                        {text}
+                    </Typography>
+                </Box>
+            ))}
+        </Box>
+    </Box>
+);
 
 const FlowList = ({ title, steps }: { title: string; steps: string[] }) => (
     <Box sx={{ order: ORDER.flow, mb: blockGap }}>
@@ -116,6 +202,7 @@ export const FeaturedProject: FC<FeaturedProjectData> = ({
     howItWorks,
     results,
     flow,
+    decisions,
     next,
     stack,
     demo,
@@ -163,9 +250,12 @@ export const FeaturedProject: FC<FeaturedProjectData> = ({
                     // Phones and tablets: one column read top to bottom (header, problem, screenshot,
                     // how it works, results, ...) via `order`. Wider: title and story on the left, the
                     // proof column on the right spanning both rows so the screenshot starts at the top.
-                    gridTemplateAreas: image ? AREAS_WITH_IMAGE : AREAS_TEXT_ONLY,
-                    gridTemplateColumns: FEATURED_COLUMNS,
-                    gridTemplateRows: { md: 'auto 1fr' },
+                    gridTemplateAreas: (() => {
+                        const areas = image ? AREAS_WITH_IMAGE : AREAS_TEXT_ONLY;
+                        return decisions ? withDecisionsRow(areas) : areas;
+                    })(),
+                    gridTemplateColumns: image ? FEATURED_COLUMNS : FEATURED_COLUMNS_TEXT_ONLY,
+                    gridTemplateRows: { md: decisions ? 'auto 1fr auto' : 'auto 1fr' },
                     columnGap: { md: 5 },
                     rowGap: 3,
                 }}
@@ -209,21 +299,7 @@ export const FeaturedProject: FC<FeaturedProjectData> = ({
                         </Typography>
                     </Box>
 
-                    <Box sx={{ order: ORDER.how, mb: blockGap }}>
-                        <Typography component="h4" sx={subheadSx}>
-                            How it works
-                        </Typography>
-                        <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
-                            {howItWorks.map(({ label, text }) => (
-                                <Typography key={label} component="li" variant="body2" sx={{ ...bodySx, mb: 1.25 }}>
-                                    <Box component="strong" sx={{ color: colors.text, fontWeight: 600 }}>
-                                        {label}.
-                                    </Box>{' '}
-                                    {text}
-                                </Typography>
-                            ))}
-                        </Box>
-                    </Box>
+                    <LabeledList title="How it works" items={howItWorks} order={ORDER.how} />
                 </Box>
 
                 {/* Proof */}
@@ -332,10 +408,16 @@ export const FeaturedProject: FC<FeaturedProjectData> = ({
                                 }}
                             >
                                 {linkLabel}
+                                <Box component="span" sx={visuallyHiddenSx}>
+                                    {' '}
+                                    (opens in a new tab)
+                                </Box>
                             </Button>
                         </Box>
                     )}
                 </Box>
+
+                {decisions && <KeyDecisions items={decisions} />}
             </Box>
         </Box>
     );

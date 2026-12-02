@@ -47,8 +47,18 @@ describe('SkillsGrid', () => {
         ['FastAPI', 'Next.js', 'pgvector', 'Supabase'].forEach((item) => {
             expect(screen.getByText(item)).toBeInTheDocument();
         });
-        expect(SKILLS['Web Design & Development']).toEqual(expect.arrayContaining(['Next.js', 'FastAPI']));
         expect(SKILLS['AI & Developer Tooling']).toContain('pgvector');
         expect(SKILLS.Infrastructure).toContain('Supabase');
+    });
+
+    test('keeps app frameworks apart from web design page builders', () => {
+        expect(SKILLS['App Frameworks']).toEqual(expect.arrayContaining(['React', 'Next.js', 'FastAPI']));
+        expect(SKILLS['Web Design']).toEqual(expect.arrayContaining(['WordPress', 'Elementor', 'Shopify']));
+        for (const framework of ['React', 'Next.js', 'FastAPI', 'MUI']) {
+            expect(SKILLS['Web Design']).not.toContain(framework);
+        }
+        // Every skill appears in exactly one group.
+        const all = Object.values(SKILLS).flat();
+        expect(new Set(all).size).toBe(all.length);
     });
 });

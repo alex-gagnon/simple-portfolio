@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { Header } from './Header';
 import { MockTheme } from '../../../MockTheme';
 
@@ -44,12 +44,35 @@ test('logo links are named "Home"', () => {
     expect(screen.queryByRole('link', { name: /logo/i })).not.toBeInTheDocument();
 });
 
+test('primary nav links sit in a navigation landmark labelled "Primary"', () => {
+    renderHeader();
+    // One for the desktop links and one for the phone menu button; CSS shows only one at a time.
+    // (jsdom gives the CSS-hidden one no accessible name, so match on the label attribute.)
+    const navs = screen
+        .getAllByRole('navigation', { hidden: true })
+        .filter((nav) => nav.getAttribute('aria-label') === 'Primary');
+    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeVisible();
+    expect(navs).toHaveLength(2);
+    const desktop = navs.find((nav) => within(nav).queryByRole('link', { name: 'Projects', hidden: true }))!;
+    for (const name of ['About', 'Projects', 'Experience', 'Web Design', 'Contact']) {
+        expect(within(desktop).getByRole('link', { name, hidden: true })).toBeInTheDocument();
+    }
+    expect(within(navs.find((nav) => nav !== desktop)!).getByLabelText('Open navigation menu')).toBeInTheDocument();
+});
+
 describe('hover effects toggle', () => {
     afterEach(() => vi.restoreAllMocks());
 
     test('is shown and labelled on devices that can hover', () => {
         renderHeader();
         expect(screen.getByTestId('toggleHoverTheme')).toHaveAccessibleName('Disable hover effects');
+    });
+
+    test('uses a quiet motion icon rather than the "AI" sparkle', () => {
+        renderHeader();
+        const toggle = screen.getByTestId('toggleHoverTheme');
+        expect(toggle.querySelector('[data-testid="AnimationIcon"]')).not.toBeNull();
+        expect(toggle.querySelector('[data-testid="AutoAwesomeIcon"]')).toBeNull();
     });
 
     test('is hidden with CSS on touch-only devices, where hover effects never apply', () => {

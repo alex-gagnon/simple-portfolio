@@ -14,6 +14,26 @@ import {
 } from '@mui/material';
 import type { Project } from '../../../data/projects';
 import { colors, mist, tealAlpha } from '../../../styles/tokens';
+import { secondaryButtonSx, visuallyHiddenSx } from '../../../styles/shared';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+
+/** Outlined link button that opens in a new tab, with an icon and a screen reader hint saying so. */
+const ExternalButton = ({ href, label }: { href: string; label: string }) => (
+    <Button
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        variant="outlined"
+        endIcon={<OpenInNewIcon aria-hidden="true" sx={{ fontSize: '1.1rem !important' }} />}
+        sx={{ ...secondaryButtonSx, fontSize: '0.95rem', px: 2.5, py: 1 }}
+    >
+        {label}
+        <Box component="span" sx={visuallyHiddenSx}>
+            {' '}
+            (opens in a new tab)
+        </Box>
+    </Button>
+);
 
 export const Card: FC<Project> = ({
     title,
@@ -139,47 +159,10 @@ export const Card: FC<Project> = ({
                     ))}
                 </Box>
             </CardContent>
-            <CardActions sx={{ gap: 1, pt: 0 }}>
-                {demo && (
-                    <Button
-                        href={demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variant="outlined"
-                        size="small"
-                        sx={{
-                            color: colors.teal,
-                            borderColor: tealAlpha(0.5),
-                            fontWeight: 500,
-                            '&:hover': {
-                                backgroundColor: tealAlpha(0.1),
-                                borderColor: colors.teal,
-                            },
-                        }}
-                    >
-                        {linkLabel}
-                    </Button>
-                )}
-                {github && (
-                    <Button
-                        href={github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variant="outlined"
-                        size="small"
-                        sx={{
-                            color: colors.teal,
-                            borderColor: tealAlpha(0.5),
-                            fontWeight: 500,
-                            '&:hover': {
-                                backgroundColor: tealAlpha(0.1),
-                                borderColor: colors.teal,
-                            },
-                        }}
-                    >
-                        GitHub
-                    </Button>
-                )}
+            {/* Same side padding as CardContent, so the buttons line up with the text above them. */}
+            <CardActions disableSpacing sx={{ gap: 1, flexWrap: 'wrap', px: 2, pt: 0, pb: 2.5 }}>
+                {demo && <ExternalButton href={demo} label={linkLabel} />}
+                {github && <ExternalButton href={github} label="GitHub" />}
             </CardActions>
         </MuiCard>
     );

@@ -27,6 +27,8 @@ export interface FeaturedProjectData {
     results: { stat: string; label: string }[];
     /** Optional numbered walkthrough shown in the proof column, for projects without a screenshot. */
     flow?: { title: string; steps: string[] };
+    /** Optional "Key decisions" list: choices that shaped the project and why. */
+    decisions?: { label: string; text: string }[];
     next?: string;
     stack: string;
     /** Live app URL; omit when there isn't a public one (no link button is shown). */
@@ -54,7 +56,7 @@ export const FEATURED_PROJECT: FeaturedProjectData = {
         },
         {
             label: 'Answers',
-            text: 'A FastAPI backend sends the matching passages to the Claude API and streams the answer to a Next.js front end over server-sent events. Every answer cites the FAR sections it draws on and links to the official text.',
+            text: "A FastAPI backend sends the matching passages to the Claude API and streams the answer to a Next.js front end over server-sent events. Every answer cites the FAR sections it draws on, shows the actual regulation text alongside it, and links to that regulation on the FAA's site.",
         },
         {
             label: 'Testing',
@@ -78,7 +80,7 @@ export const QE_MARKETPLACE: FeaturedProjectData = {
     tagline:
         'An internal AI plugin marketplace I built at Vestmark that packages skills, hooks, and agents so anyone can automate their workflow.',
     problem:
-        'Writing a single test case by hand took about 45 minutes. AI agents could take on much of that work, but I wanted tooling that everyone on the team could use, regardless of technical ability.',
+        'Writing test cases by hand was slow. AI agents could take on much of that work, but I wanted tooling that everyone on the team could use, regardless of technical ability.',
     howItWorks: [
         {
             label: 'Plugins',
@@ -92,9 +94,19 @@ export const QE_MARKETPLACE: FeaturedProjectData = {
             label: 'Test authoring',
             text: 'Agents draft structured manual test steps, then turn them into automated tests.',
         },
+    ],
+    decisions: [
         {
-            label: 'Human review',
-            text: 'A person reviews the output at each stage before it moves on.',
+            label: 'Setup is a plugin install',
+            text: "Engineers start Claude and add the marketplace as a plugin, and in repos that already include it in their .claude configuration, it's already there. That keeps the barrier low for less technical teammates.",
+        },
+        {
+            label: 'Human review is the quality gate',
+            text: 'A person reviews the output at each stage before it moves on, so the agents speed up the work without having the final say.',
+        },
+        {
+            label: 'Built solo, then opened up',
+            text: 'I built the marketplace from the ground up myself, then opened it to my team, and they now contribute to it too.',
         },
     ],
     results: [
@@ -125,13 +137,5 @@ export const PROJECTS: Project[] = [
         demo: '',
         github: 'https://github.com/alex-gagnon/personal-marketplace',
         stack: 'Python · Claude API · Shell/Bash',
-    },
-    {
-        title: 'Weather MCP Server',
-        description:
-            'An MCP server exposing real-time weather data as a tool for Claude and other AI agents. A practical exploration of agentic tool design and the MCP spec.',
-        demo: '',
-        github: 'https://github.com/alex-gagnon/weather-mcp',
-        stack: 'Python · MCP · Anthropic API',
     },
 ];

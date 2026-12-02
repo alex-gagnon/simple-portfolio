@@ -29,7 +29,7 @@ const INTROS = {
     default:
         "Whether it's a role on your team, a tooling or automation problem you want to talk through, or a website for your business, send me a note and I'll get back to you.",
     Website:
-        "Running a small business and need a website, or want your current one to work harder? Tell me a bit about what you do and what the site should help with, and I'll get back to you personally.",
+        "Running a small business and need a website, or want your current one to work harder? Tell me a bit about what you do and what the site should help with, and I'll reply personally within one business day.",
 } as const;
 
 export const Contact = () => {

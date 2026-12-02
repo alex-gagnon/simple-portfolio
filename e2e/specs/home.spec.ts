@@ -31,6 +31,85 @@ test.describe('Home Page', () => {
     });
 });
 
+test.describe('Sticky header', () => {
+    test('stays at the top after scrolling, switches to its glass style, and highlights the section', async ({
+        homePage,
+        isMobile,
+    }) => {
+        const page = homePage.page;
+        await page.evaluate(() => {
+            window.scrollTo(0, 1500);
+            window.dispatchEvent(new Event('scroll'));
+        });
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+        await expect.poll(async () => (await homePage.header.boundingBox())!.y).toBe(0);
+        await expect(homePage.header).toBeInViewport();
+        // The "scrolled" style: a frosted background instead of transparent
+        await expect(homePage.header).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+        if (!isMobile) {
+            await homePage.projectsSection.evaluate((el) => el.scrollIntoView());
+            await expect(homePage.navLink('Projects')).toHaveCSS('font-weight', '700');
+        }
+    });
+
+    test('the page never scrolls sideways', async ({ homePage }) => {
+        const overflow = await homePage.page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+    });
+
+    test('section targets land their panel the same distance below the header', async ({ homePage }) => {
+        // Scrolls the way useRouteScroll does (scrollIntoView on the section id) once the page has settled,
+        // so this checks the scroll margins in src/index.css rather than load timing.
+        const page = homePage.page;
+        await page.waitForLoadState('networkidle');
+        const gaps: number[] = [];
+        for (const id of ['about', 'projects', 'experience']) {
+            const gap = () =>
+                page.evaluate((targetId) => {
+                    document.getElementById(targetId)!.scrollIntoView({ behavior: 'instant' });
+                    const header = document.querySelector('header')!.getBoundingClientRect();
+                    // The panel the heading sits in: #about and #projects are panels, #experience is inside one.
+                    // (Measured on the panel because the heading itself may still be mid scroll-reveal.)
+                    const panel = document.getElementById(targetId)!.closest('section')!;
+                    return Math.round(panel.getBoundingClientRect().top - header.bottom);
+                }, id);
+            let previous = Number.NaN;
+            await expect
+                .poll(async () => {
+                    const current = await gap();
+                    const settled = current === previous;
+                    previous = current;
+                    return settled;
+                })
+                .toBe(true);
+            gaps.push(previous);
+        }
+        // Below the sticky header, never under it, and consistent across sections
+        for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(0);
+        expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(8);
+    });
+});
+
+test.describe('Primary navigation landmark', () => {
+    test('exactly one "Primary" nav is exposed, holding the nav links or the menu button', async ({
+        homePage,
+        isMobile,
+    }) => {
+        const nav = homePage.page.getByRole('navigation', { name: 'Primary' });
+        await expect(nav).toHaveCount(1);
+        if (isMobile) {
+            await expect(nav.getByRole('button', { name: 'Open navigation menu' })).toBeVisible();
+        } else {
+            for (const name of ['About', 'Projects', 'Experience', 'Web Design', 'Contact']) {
+                await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+            }
+        }
+    });
+});
+
 // Mobile menu
 test.describe('Mobile Navigation', () => {
     test.use({ viewport: { width: 300, height: 844 } });
@@ -111,6 +190,35 @@ test.describe('Projects Section', () => {
     test('"This Portfolio" is no longer a project card', async ({ homePage }) => {
         await expect(homePage.projectsSection.getByRole('heading', { name: 'This Portfolio' })).toHaveCount(0);
     });
+
+    test('the Weather MCP Server tutorial is no longer a project card', async ({ homePage }) => {
+        await expect(homePage.projectsSection.getByRole('heading', { name: 'Weather MCP Server' })).toHaveCount(0);
+        await expect(homePage.projectsSection).not.toContainText('weather', { ignoreCase: true });
+    });
+
+    test('QE Marketplace explains who built it, how to set it up, and its key decisions', async ({ homePage }) => {
+        const qe = homePage.projectsSection.locator('article[aria-labelledby="qe-marketplace-title"]');
+        await expect(qe.getByRole('heading', { level: 4, name: 'Key decisions' })).toBeVisible();
+        await expect(qe).toContainText('I built the marketplace from the ground up myself');
+        await expect(qe).toContainText('start Claude and add the marketplace as a plugin');
+        await expect(qe).not.toContainText(/\beval/i);
+    });
+
+    test('QE Marketplace story and proof columns stay about the same height', async ({ homePage, page }) => {
+        const width = page.viewportSize()!.width;
+        test.skip(width < 1024, 'Two columns only from md up; checked at 1024px and wider');
+        const qe = homePage.projectsSection.locator('article[aria-labelledby="qe-marketplace-title"]');
+        // Height of each column's content (the story column stretches to the row, so measure its children).
+        const contentHeight = (heading: string) =>
+            qe.locator('h4', { hasText: heading }).evaluate((h) => {
+                const column = h.parentElement!.parentElement!;
+                const kids = [...column.children].map((c) => c.getBoundingClientRect());
+                return kids.at(-1)!.bottom - kids[0].top;
+            });
+        const story = await contentHeight('The problem');
+        const proof = await contentHeight('From ticket to automated test');
+        expect(Math.abs(story - proof)).toBeLessThanOrEqual(100);
+    });
 });
 
 test.describe('Featured project on small screens', () => {
@@ -152,7 +260,7 @@ test.describe('Web Design Section', () => {
 
     test('thumbnails link to the client work on the Web Design page', async ({ homePage }) => {
         // The home page is a teaser now; live-site "Visit Site" cards live on /web-design (see webDesign.spec.ts)
-        await expect(homePage.webDesignSection.getByRole('link', { name: 'Visit Site' })).toHaveCount(0);
+        await expect(homePage.webDesignSection.getByRole('link', { name: /^Visit / })).toHaveCount(0);
         await expect(homePage.webDesignThumbnails).toHaveAttribute('href', '/web-design#work');
         await expect(homePage.webDesignThumbnails.getByRole('img')).toHaveCount(
             WEB_DESIGN_SITES.filter((s) => s.image).length,
@@ -175,6 +283,13 @@ test.describe('Contact Call to Action', () => {
         await expect(homePage.page.locator('form')).toHaveCount(0);
         await expect(homePage.contactCta).toBeVisible();
         await expect(homePage.contactCtaButton).toHaveAttribute('href', '/contact');
+    });
+
+    test('"Let\'s talk" text lines up with the section panels above it', async ({ homePage }) => {
+        const ctaHeading = homePage.contactCta.getByRole('heading', { name: "Let's talk" });
+        const panelHeading = homePage.webDesignSection.getByRole('heading', { level: 2, name: 'Web Design' });
+        const [cta, panel] = [(await ctaHeading.boundingBox())!, (await panelHeading.boundingBox())!];
+        expect(Math.abs(cta.x - panel.x)).toBeLessThanOrEqual(1);
     });
 
     test('"Get in touch" opens the contact page', async ({ homePage }) => {

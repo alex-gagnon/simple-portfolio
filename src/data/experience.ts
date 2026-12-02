@@ -16,11 +16,11 @@ export const EXPERIENCE: Job[] = [
         description:
             'Manage a team of 12 engineers that owns the shared test platform and CI pipelines for about a dozen product squads, and set automation strategy and roadmap with engineering leadership.',
         highlights: [
-            '30+ engineers use the QE Marketplace, an internal AI plugin marketplace I built: ~18 plugins and 6+ MCP servers that package skills, hooks, and agents so anyone can automate their workflow, regardless of technical ability.',
+            'Built the QE Marketplace, an internal AI plugin marketplace, from the ground up, and my team now contributes to it. Its ~18 plugins and 6+ MCP servers package skills, hooks, and agents so anyone can automate their workflow, regardless of technical ability.',
             'Test-case authoring cut from ~45 to ~15 minutes. Its agents connect to issue tracking, test management, and documentation platforms, draft structured manual test steps, then turn them into automated tests, with human review at each stage.',
             'Nightly regression runtime halved, from 6 to 3 hours.',
-            'CI failure turnaround from 2–3 days to same-day, through flake detection and failure-debugging tools I directed.',
-            '~100 hours a month of manual triage saved by AI-assisted nightly monitoring I directed.',
+            'CI failure turnaround from 2–3 days to same-day, through flake detection and failure-debugging tools my team built under my direction.',
+            '~100 hours a month of manual triage saved by AI-assisted nightly monitoring my team built under my direction.',
         ],
     },
     {

@@ -45,4 +45,15 @@ describe('Highlights', () => {
         const mentions = HIGHLIGHTS.filter((c) => /30\+/.test(`${c.stat} ${c.detail}`));
         expect(mentions).toHaveLength(1);
     });
+
+    it('credits the team for tools Alex directed, and Alex for the QE Marketplace', () => {
+        const byLabel = Object.fromEntries(HIGHLIGHTS.map((c) => [c.label, c.detail]));
+        expect(byLabel['Saved by AI Triage']).toMatch(/built by my team under my direction/);
+        expect(byLabel['CI Failure Turnaround']).toMatch(/my team built under my direction/);
+        expect(byLabel['QE Marketplace Adoption']).toMatch(/I built/);
+    });
+
+    it('leaves the ~45 to ~15 minute figure to the QE case study and Experience', () => {
+        expect(JSON.stringify(HIGHLIGHTS)).not.toMatch(/~?45\b/);
+    });
 });

@@ -1,14 +1,20 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { ContactForm } from './ContactForm';
+import { ContactForm, DEFAULT_MESSAGE_PROMPT, type ContactTopic } from './ContactForm';
 import { ThemeProvider } from '@mui/material';
 import { theme } from '../../../theme';
 
-const renderForm = () =>
+const renderForm = (defaultTopic?: ContactTopic) =>
     render(
         <ThemeProvider theme={theme}>
-            <ContactForm />
+            <ContactForm defaultTopic={defaultTopic} />
         </ThemeProvider>,
     );
+
+const fillValid = () => {
+    fireEvent.change(screen.getByLabelText(/name/i), { target: { name: 'name', value: 'Alex' } });
+    fireEvent.change(screen.getByLabelText(/email/i), { target: { name: 'email', value: 'a@b.com' } });
+    fireEvent.change(screen.getByLabelText(/message/i), { target: { name: 'message', value: 'Hello' } });
+};
 
 describe('ContactForm', () => {
     it('renders all fields and submit button', () => {
@@ -44,6 +50,7 @@ describe('ContactForm', () => {
 
         await waitFor(() => expect(screen.getByText(/message sent/i)).toBeInTheDocument());
         const thanks = screen.getByText(/thanks for reaching out/i);
+        // Without the website topic there's no reply-time promise.
         expect(thanks).toHaveTextContent("Thanks for reaching out. I'll get back to you soon.");
         expect(thanks.textContent).not.toMatch(/\u2014/); // no em dashes in copy
     });
@@ -67,15 +74,71 @@ describe('ContactForm', () => {
         consoleError.mockRestore();
     });
 
-    it('announces validation errors and marks the invalid field', () => {
+    it('marks the invalid field and ties its error to it', () => {
         renderForm();
         fireEvent.change(screen.getByLabelText(/name/i), { target: { name: 'name', value: 'Alex' } });
         fireEvent.change(screen.getByLabelText(/email/i), { target: { name: 'email', value: 'not-an-email' } });
+        fireEvent.change(screen.getByLabelText(/message/i), { target: { name: 'message', value: 'Hello' } });
         fireEvent.submit(screen.getByRole('button', { name: /send message/i }).closest('form')!);
 
-        expect(screen.getByRole('alert')).toHaveTextContent(/valid email/i);
-        expect(screen.getByLabelText(/email/i)).toHaveAttribute('aria-invalid', 'true');
+        const email = screen.getByLabelText(/email/i);
+        expect(email).toHaveAttribute('aria-invalid', 'true');
+        expect(email).toHaveAccessibleDescription('A valid email address is required.');
+        expect(email).toHaveFocus();
         expect(screen.getByLabelText(/name/i)).toHaveAttribute('aria-invalid', 'false');
+    });
+
+    it('shows every field error at once and focuses the first invalid field', () => {
+        global.fetch = vi.fn();
+        renderForm();
+        fireEvent.submit(screen.getByRole('button', { name: /send message/i }).closest('form')!);
+
+        const name = screen.getByLabelText(/name/i);
+        const email = screen.getByLabelText(/email/i);
+        const message = screen.getByLabelText(/message/i);
+        for (const field of [name, email, message]) expect(field).toHaveAttribute('aria-invalid', 'true');
+        expect(name).toHaveAccessibleDescription('Name is required.');
+        expect(email).toHaveAccessibleDescription('A valid email address is required.');
+        expect(message).toHaveAccessibleDescription('Message is required.');
+        expect(name).toHaveFocus();
+        expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it('clears a field error once the field is fixed', () => {
+        renderForm();
+        fireEvent.submit(screen.getByRole('button', { name: /send message/i }).closest('form')!);
+        const name = screen.getByLabelText(/name/i);
+        fireEvent.change(name, { target: { name: 'name', value: 'Alex' } });
+        expect(name).toHaveAttribute('aria-invalid', 'false');
+        expect(screen.getByLabelText(/email/i)).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('shows a prompt under the message field before it is focused', () => {
+        renderForm();
+        expect(screen.getByLabelText(/message/i)).toHaveAccessibleDescription(DEFAULT_MESSAGE_PROMPT);
+        expect(screen.getByLabelText(/message/i)).not.toHaveAttribute('placeholder');
+    });
+
+    it('announces success in a status region and moves focus to it', async () => {
+        global.fetch = vi.fn().mockResolvedValueOnce({ ok: true });
+        renderForm();
+        fillValid();
+        fireEvent.submit(screen.getByRole('button', { name: /send message/i }).closest('form')!);
+
+        const status = await screen.findByRole('status');
+        expect(status).toHaveTextContent('Message sent!');
+        expect(screen.getByRole('heading', { name: 'Message sent!' })).toHaveFocus();
+    });
+
+    it('promises a reply within one business day for website inquiries', async () => {
+        global.fetch = vi.fn().mockResolvedValueOnce({ ok: true });
+        renderForm('Website');
+        fillValid();
+        fireEvent.submit(screen.getByRole('button', { name: /send message/i }).closest('form')!);
+
+        const status = await screen.findByRole('status');
+        expect(status).toHaveTextContent("Thanks for reaching out. I'll reply within one business day.");
+        expect(status.textContent).not.toMatch(/\u2014/);
     });
 
     it('sends the honeypot field so the form service can reject bots', async () => {
@@ -107,9 +170,8 @@ describe('ContactForm', () => {
             'aria-pressed',
             'true',
         );
-        expect(screen.getByLabelText(/message/i)).toHaveAttribute(
-            'placeholder',
-            expect.stringMatching(/what does your business do/i),
+        expect(screen.getByLabelText(/message/i)).toHaveAccessibleDescription(
+            'What does your business do, and what should the site help with?',
         );
 
         fireEvent.change(screen.getByLabelText(/name/i), { target: { name: 'name', value: 'Alex' } });

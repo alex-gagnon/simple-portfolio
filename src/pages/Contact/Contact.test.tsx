@@ -53,9 +53,14 @@ describe('Contact page', () => {
         renderPage();
         const intro = screen.getByTestId('contact-intro');
         expect(intro).toHaveTextContent(/^Running a small business and need a website/);
-        expect(intro).toHaveTextContent("I'll get back to you personally.");
+        // Alex commits to replying to website inquiries within one business day.
+        expect(intro).toHaveTextContent("I'll reply personally within one business day.");
         expect(intro).not.toHaveTextContent(/a role on your team/);
-        // No promised reply time
-        expect(intro).not.toHaveTextContent(/\b(hours?|days?|business day|24|48)\b/i);
+        expect(intro.textContent).not.toMatch(/\u2014/);
+    });
+
+    it('keeps the reply-time promise to website inquiries only', () => {
+        renderPage();
+        expect(screen.getByTestId('contact-intro')).not.toHaveTextContent(/business day/i);
     });
 });

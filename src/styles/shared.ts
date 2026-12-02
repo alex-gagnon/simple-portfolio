@@ -1,13 +1,20 @@
 import type { SxProps, Theme } from '@mui/material';
 import { colors, tealAlpha } from './tokens';
 
+/**
+ * Inner padding of the section panels. Blocks that sit in line with the panels (e.g. the "Let's talk"
+ * band) use it too, so their text starts at the same distance from the edge. src/index.css mirrors
+ * these values for #experience's scroll margin.
+ */
+export const panelPadding = { xs: 2.5, sm: 4, md: 5, lg: 6 } as const;
+
 /** Frosted-glass panel that wraps each top-level page section. */
 export const panelSx: SxProps<Theme> = {
     background: 'rgba(6, 18, 32, 0.45)',
     backdropFilter: 'blur(10px)',
     border: '1px solid rgba(255, 255, 255, 0.06)',
     borderRadius: 3,
-    p: { xs: 2.5, sm: 4, md: 5, lg: 6 },
+    p: panelPadding,
     mb: { xs: 5, md: 7 },
 };
 
@@ -55,4 +62,17 @@ export const skipLinkSx = {
     textDecoration: 'none',
     transform: 'translateY(-120%)',
     '&:focus, &:focus-visible': { transform: 'translateY(12px)' },
+} as const;
+
+/** Hidden on screen but read by screen readers, e.g. a link's "(opens in a new tab)" hint. */
+export const visuallyHiddenSx = {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    p: 0,
+    m: '-1px',
+    overflow: 'hidden',
+    clip: 'rect(0 0 0 0)',
+    whiteSpace: 'nowrap',
+    border: 0,
 } as const;

@@ -19,7 +19,7 @@ import { useLocation } from 'react-router';
 import { NAV_LINKS, SECTION_IDS, pageNavId } from '../../../constants/nav';
 import { LinkBehavior } from '../../ui/LinkBehavior/LinkBehavior';
 import { useMotion } from '../../../context/MotionContext';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import AnimationIcon from '@mui/icons-material/Animation';
 import { colors, mist, tealAlpha } from '../../../styles/tokens';
 import { PAGE_MAX_WIDTH, pageGutterSx } from '../../../styles/shared';
 
@@ -68,7 +68,8 @@ export const Header = () => {
                         <Logo size={72} />
                     </Box>
 
-                    <Box sx={{ flexGrow: 1, display: { xs: 'flex', md: 'none' } }}>
+                    {/* Only one of the two "Primary" navs is displayed at a time (phones vs md and up). */}
+                    <Box component="nav" aria-label="Primary" sx={{ flexGrow: 1, display: { xs: 'flex', md: 'none' } }}>
                         <IconButton
                             size="large"
                             edge="start"
@@ -87,7 +88,6 @@ export const Header = () => {
                             id="menu-appbar"
                             anchorEl={anchorElNav}
                             anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-                            keepMounted
                             transformOrigin={{ vertical: 'top', horizontal: 'left' }}
                             open={Boolean(anchorElNav)}
                             onClose={handleCloseNavMenu}
@@ -132,7 +132,7 @@ export const Header = () => {
                         <Logo size={60} />
                     </Box>
 
-                    <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
+                    <Box component="nav" aria-label="Primary" sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
                         {NAV_LINKS.map(({ label, href, sectionId }) => {
                             const isActive = pageId ? sectionId === pageId : activeSection === sectionId;
                             return (
@@ -181,10 +181,11 @@ export const Header = () => {
                             aria-label={hoverLabel}
                             sx={{ ml: 1, width: 44, height: 44, [`@media ${TOUCH_ONLY_QUERY}`]: { display: 'none' } }}
                         >
-                            <AutoAwesomeIcon
+                            {/* A quiet motion icon in muted gray, so it doesn't read as an "AI" button. */}
+                            <AnimationIcon
                                 sx={{
                                     fontSize: 22,
-                                    color: hoverEnabled ? colors.gold : mist(0.3),
+                                    color: hoverEnabled ? mist(0.75) : mist(0.4),
                                     transition: 'color 0.2s ease',
                                 }}
                             />

@@ -13,7 +13,7 @@ export const WEB_DESIGN_SITES: ClientSite[] = [
         demo: 'https://janetmoriartyjp.com/',
         github: '',
         stack: 'WordPress · Elementor · Custom Design · Responsive',
-        linkLabel: 'Visit Site',
+        linkLabel: "Visit Janet's site",
         image: '/screenshots/janet-moriarty-jp.webp',
         features: 'Click-to-call · Photo gallery · Service-area map · Mobile-friendly',
     },
@@ -24,7 +24,7 @@ export const WEB_DESIGN_SITES: ClientSite[] = [
         demo: 'https://portsidebehaviorconsulting.com/',
         github: '',
         stack: 'WordPress · Custom Design · Blog · Responsive',
-        linkLabel: 'Visit Site',
+        linkLabel: "Visit Portside's site",
         image: '/screenshots/portside-behavior-consulting.webp',
         features: 'Free-consult booking · Blog · Client testimonials · Mobile-friendly',
     },
@@ -35,7 +35,7 @@ export const WEB_DESIGN_SITES: ClientSite[] = [
         demo: 'https://glitter-crypt.com',
         github: '',
         stack: 'Shopify · E-commerce · Custom Design · Responsive',
-        linkLabel: 'Visit Site',
+        linkLabel: "Visit Glitter Crypt's site",
         image: '/screenshots/glitter-crypt.webp',
         features: 'Online store · Product search · Email signup · Mobile-friendly',
     },
@@ -48,9 +48,9 @@ export const WEB_DESIGN_SERVICES: { title: string; description: string }[] = [
             'A site designed around what your business needs it to do, built on WordPress, Shopify, or custom code, and made to look great on phones.',
     },
     {
-        title: 'Domain and hosting, handled',
+        title: 'Domain and hosting, set up',
         description:
-            "I'll register or connect your domain and set up hosting, so you don't have to sort out the technical side.",
+            "I'll register or connect your domain and set up hosting, so you don't have to sort out the technical side. Your domain and your site stay yours.",
     },
     {
         title: 'Easy to find on Google',
@@ -58,7 +58,33 @@ export const WEB_DESIGN_SERVICES: { title: string; description: string }[] = [
     },
     {
         title: 'Help after launch',
-        description:
-            "I'll show you how to make simple updates yourself, and I'm around for changes and support once the site is live.",
+        description: "I'll show you how to make simple updates yourself, and I stick around for support after launch.",
     },
 ];
+
+/** "Who you'll be working with" on /web-design, one paragraph per entry. */
+export const WEB_DESIGN_ABOUT: string[] = [
+    "I'm Alex, and I live on the New Hampshire Seacoast. I started building websites for myself, then for friends who were starting their own businesses and needed a site, or needed the one they had fixed.",
+    "My day job is leading a software engineering team. This is the side of my work where I get to help people show off what they do. Either way, I care about doing it well and making sure you're happy with the result.",
+];
+
+/** "What you can count on": commitments to every web design client. */
+export const WEB_DESIGN_COMMITMENTS: string[] = [
+    'You work with me directly, start to finish.',
+    "I reply within one business day, and if I'm ever away, you'll know ahead of time.",
+    "I explain things in plain English, and I'm happy to explain again.",
+    'Your domain and your site are yours.',
+    'After launch, I stick around for 30 days of support. After that, I can keep things running with an annual maintenance package or hourly help when you need it.',
+];
+
+/** "Where are you starting from?": the kinds of projects clients come with. */
+export const WEB_DESIGN_STARTING_POINTS = {
+    intro: "Every project starts somewhere different, so I don't force one process on everyone. Maybe you need:",
+    options: [
+        { key: 'new', text: 'A brand-new site, with or without hosting' },
+        { key: 'refresh', text: "A refresh for a site that's gotten outdated" },
+        { key: 'fixes', text: 'Changes or fixes to a site you already have' },
+        { key: 'design', text: 'Design work only' },
+    ],
+    outro: "Wherever you're starting, the first step is the same: a quick conversation about what you have and what you want the site to do. Then I'll tell you how I'd approach it.",
+} as const;

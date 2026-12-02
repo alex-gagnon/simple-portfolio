@@ -1,12 +1,32 @@
 import React from 'react';
 import { Box, Button, Grid, Typography } from '@mui/material';
 import { Card, ContactCta, RevealSection, SectionHeading } from '../../components';
-import { WEB_DESIGN_SERVICES, WEB_DESIGN_SITES } from '../../data/webDesign';
+import {
+    WEB_DESIGN_ABOUT,
+    WEB_DESIGN_COMMITMENTS,
+    WEB_DESIGN_SERVICES,
+    WEB_DESIGN_SITES,
+    WEB_DESIGN_STARTING_POINTS,
+} from '../../data/webDesign';
 import { panelSx, primaryButtonSx, secondaryButtonSx } from '../../styles/shared';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
-import { colors, mist } from '../../styles/tokens';
+import { colors, mist, tealAlpha } from '../../styles/tokens';
+import AutorenewOutlinedIcon from '@mui/icons-material/AutorenewOutlined';
+import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
+import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
+import PaletteOutlinedIcon from '@mui/icons-material/PaletteOutlined';
+import WebOutlinedIcon from '@mui/icons-material/WebOutlined';
 
 const PAGE_TITLE = 'Website Design for Small Businesses | Alex Gagnon';
+
+const STARTING_POINT_ICONS = {
+    new: WebOutlinedIcon,
+    refresh: AutorenewOutlinedIcon,
+    fixes: BuildOutlinedIcon,
+    design: PaletteOutlinedIcon,
+} as const;
+
+const bodyTextSx = { color: mist(0.85), lineHeight: 1.75, fontSize: { xs: '1rem', md: '1.075rem' } } as const;
 
 export const WebDesign = () => {
     useDocumentTitle(PAGE_TITLE);
@@ -73,6 +93,147 @@ export const WebDesign = () => {
                         </Grid>
                     ))}
                 </Grid>
+            </Box>
+
+            {/* Who you'll be working with + what you can count on */}
+            <Box sx={panelSx}>
+                <Grid container spacing={{ xs: 5, lg: 8 }}>
+                    <Grid size={{ xs: 12, lg: 7 }}>
+                        <RevealSection>
+                            <Box component="section" id="working-with-me">
+                                <SectionHeading>Who you&apos;ll be working with</SectionHeading>
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        flexDirection: { xs: 'column', sm: 'row' },
+                                        alignItems: 'flex-start',
+                                        gap: { xs: 3, sm: 4 },
+                                    }}
+                                >
+                                    <Box
+                                        component="img"
+                                        src="/alex-gagnon-avatar.webp"
+                                        alt="Alex Gagnon"
+                                        loading="lazy"
+                                        width={128}
+                                        height={128}
+                                        sx={{
+                                            flexShrink: 0,
+                                            display: 'block',
+                                            width: { xs: 104, md: 128 },
+                                            height: { xs: 104, md: 128 },
+                                            borderRadius: '50%',
+                                            border: `2px solid ${tealAlpha(0.6)}`,
+                                            boxShadow: `0 0 0 6px ${tealAlpha(0.08)}`,
+                                        }}
+                                    />
+                                    <Box>
+                                        {WEB_DESIGN_ABOUT.map((paragraph, i) => (
+                                            <Typography
+                                                key={paragraph}
+                                                variant="body1"
+                                                sx={{ ...bodyTextSx, maxWidth: '62ch', mt: i === 0 ? 0 : 2 }}
+                                            >
+                                                {paragraph}
+                                            </Typography>
+                                        ))}
+                                    </Box>
+                                </Box>
+                            </Box>
+                        </RevealSection>
+                    </Grid>
+                    <Grid size={{ xs: 12, lg: 5 }}>
+                        <RevealSection delay={100}>
+                            <Box component="section" id="commitments">
+                                <SectionHeading>What you can count on</SectionHeading>
+                                <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2 }}>
+                                    {WEB_DESIGN_COMMITMENTS.map((item) => (
+                                        <Box
+                                            component="li"
+                                            key={item}
+                                            sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}
+                                        >
+                                            <CheckCircleOutlineOutlinedIcon
+                                                aria-hidden="true"
+                                                sx={{ color: colors.teal, fontSize: 22, mt: '3px', flexShrink: 0 }}
+                                            />
+                                            <Typography variant="body1" sx={bodyTextSx}>
+                                                {item}
+                                            </Typography>
+                                        </Box>
+                                    ))}
+                                </Box>
+                            </Box>
+                        </RevealSection>
+                    </Grid>
+                </Grid>
+            </Box>
+
+            {/* Where are you starting from? */}
+            <Box id="starting-points" component="section" sx={panelSx}>
+                <RevealSection>
+                    <SectionHeading>Where are you starting from?</SectionHeading>
+                    <Typography variant="body1" sx={{ ...bodyTextSx, mb: 3, maxWidth: '70ch' }}>
+                        {WEB_DESIGN_STARTING_POINTS.intro}
+                    </Typography>
+                </RevealSection>
+                <Grid container spacing={2} component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+                    {WEB_DESIGN_STARTING_POINTS.options.map(({ key, text }, i) => {
+                        const Icon = STARTING_POINT_ICONS[key];
+                        return (
+                            <Grid key={key} size={{ xs: 12, sm: 6, lg: 3 }} component="li">
+                                <RevealSection delay={i * 80} sx={{ height: '100%' }}>
+                                    <Box
+                                        sx={{
+                                            height: '100%',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 2,
+                                            p: 2.5,
+                                            borderRadius: 2,
+                                            backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                                            border: '1px solid rgba(255, 255, 255, 0.07)',
+                                        }}
+                                    >
+                                        <Box
+                                            aria-hidden="true"
+                                            sx={{
+                                                flexShrink: 0,
+                                                width: 44,
+                                                height: 44,
+                                                borderRadius: '50%',
+                                                display: 'grid',
+                                                placeItems: 'center',
+                                                backgroundColor: tealAlpha(0.12),
+                                                border: `1px solid ${tealAlpha(0.35)}`,
+                                            }}
+                                        >
+                                            <Icon sx={{ color: colors.teal, fontSize: 22 }} />
+                                        </Box>
+                                        <Typography sx={{ color: colors.text, fontWeight: 500, lineHeight: 1.5 }}>
+                                            {text}
+                                        </Typography>
+                                    </Box>
+                                </RevealSection>
+                            </Grid>
+                        );
+                    })}
+                </Grid>
+                <RevealSection>
+                    <Typography
+                        variant="body1"
+                        sx={{
+                            ...bodyTextSx,
+                            color: colors.text,
+                            mt: 4,
+                            pl: 2.5,
+                            maxWidth: '75ch',
+                            borderLeft: `3px solid ${colors.gold}`,
+                        }}
+                    >
+                        {WEB_DESIGN_STARTING_POINTS.outro}
+                    </Typography>
+                </RevealSection>
             </Box>
 
             {/* What you get */}

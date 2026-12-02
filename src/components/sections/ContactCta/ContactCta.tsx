@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Button, Typography } from '@mui/material';
-import { primaryButtonSx } from '../../../styles/shared';
+import { panelPadding, primaryButtonSx } from '../../../styles/shared';
 import { colors, tealAlpha } from '../../../styles/tokens';
 
 interface ContactCtaProps {
@@ -21,7 +21,8 @@ export const ContactCta = ({ heading, text, buttonLabel, href }: ContactCtaProps
             alignItems: { xs: 'flex-start', md: 'center' },
             justifyContent: 'space-between',
             gap: 3,
-            p: { xs: 3, sm: 4, md: 5 },
+            // Same padding as the section panels above, so the text lines up with theirs.
+            p: panelPadding,
             // Always the last block on its page; the page shell sets the gap above the footer.
             mb: 0,
             borderRadius: 3,
